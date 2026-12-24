@@ -1,0 +1,189 @@
+"""Справочники центра, учебные группы и расписание занятий."""
+
+from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
+from django.db import models
+from django.db.models import F, Q
+
+
+class Language(models.Model):
+    """Иностранный язык, который преподаётся в центре."""
+
+    name = models.CharField("название", max_length=50, unique=True)
+    slug = models.SlugField("адрес страницы", unique=True)
+    description = models.TextField("описание", blank=True)
+
+    class Meta:
+        verbose_name = "язык"
+        verbose_name_plural = "языки"
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
+class Level(models.Model):
+    """Уровень владения языком (A1, A2, B1 и далее)."""
+
+    code = models.CharField("код", max_length=5, unique=True)
+    name = models.CharField("название", max_length=50)
+
+    class Meta:
+        verbose_name = "уровень"
+        verbose_name_plural = "уровни"
+        ordering = ["code"]
+
+    def __str__(self):
+        return f"{self.code} – {self.name}"
+
+
+class Course(models.Model):
+    """Учебный курс по одному языку и одному уровню."""
+
+    title = models.CharField("название", max_length=150)
+    slug = models.SlugField("адрес страницы", unique=True)
+    language = models.ForeignKey(
+        Language, on_delete=models.PROTECT, related_name="courses", verbose_name="язык"
+    )
+    level = models.ForeignKey(
+        Level, on_delete=models.PROTECT, related_name="courses", verbose_name="уровень"
+    )
+    description = models.TextField("описание")
+    hours = models.PositiveSmallIntegerField(
+        "академических часов", validators=[MinValueValidator(1)]
+    )
+    price = models.DecimalField(
+        "стоимость, руб.",
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(0)],
+    )
+    is_active = models.BooleanField("показывать на сайте", default=True)
+
+    class Meta:
+        verbose_name = "курс"
+        verbose_name_plural = "курсы"
+        ordering = ["language__name", "level__code"]
+
+    def __str__(self):
+        return self.title
+
+
+class Teacher(models.Model):
+    """Преподаватель центра."""
+
+    full_name = models.CharField("ФИО", max_length=150)
+    languages = models.ManyToManyField(
+        Language, related_name="teachers", verbose_name="языки"
+    )
+    experience = models.PositiveSmallIntegerField("стаж, лет", default=0)
+    about = models.TextField("о преподавателе", blank=True)
+    photo = models.ImageField("фотография", upload_to="teachers/", blank=True)
+
+    class Meta:
+        verbose_name = "преподаватель"
+        verbose_name_plural = "преподаватели"
+        ordering = ["full_name"]
+
+    def __str__(self):
+        return self.full_name
+
+
+class Room(models.Model):
+    """Учебная аудитория."""
+
+    number = models.CharField("номер", max_length=10, unique=True)
+    seats = models.PositiveSmallIntegerField(
+        "мест", validators=[MinValueValidator(1)]
+    )
+
+    class Meta:
+        verbose_name = "аудитория"
+        verbose_name_plural = "аудитории"
+        ordering = ["number"]
+
+    def __str__(self):
+        return f"Ауд. {self.number}"
+
+
+class Group(models.Model):
+    """Учебная группа, которая проходит курс у одного преподавателя."""
+
+    class Status(models.TextChoices):
+        OPEN = "open", "Идёт набор"
+        ACTIVE = "active", "Идут занятия"
+        FINISHED = "finished", "Обучение завершено"
+
+    code = models.CharField("шифр", max_length=20, unique=True)
+    course = models.ForeignKey(
+        Course, on_delete=models.PROTECT, related_name="groups", verbose_name="курс"
+    )
+    teacher = models.ForeignKey(
+        Teacher,
+        on_delete=models.PROTECT,
+        related_name="groups",
+        verbose_name="преподаватель",
+    )
+    capacity = models.PositiveSmallIntegerField(
+        "мест в группе", default=10, validators=[MinValueValidator(1)]
+    )
+    start_date = models.DateField("дата начала")
+    status = models.CharField(
+        "статус", max_length=10, choices=Status.choices, default=Status.OPEN
+    )
+
+    class Meta:
+        verbose_name = "группа"
+        verbose_name_plural = "группы"
+        ordering = ["-start_date", "code"]
+
+    def __str__(self):
+        return self.code
+
+
+class Lesson(models.Model):
+    """Занятие группы в расписании."""
+
+    group = models.ForeignKey(
+        Group, on_delete=models.CASCADE, related_name="lessons", verbose_name="группа"
+    )
+    room = models.ForeignKey(
+        Room, on_delete=models.PROTECT, related_name="lessons", verbose_name="аудитория"
+    )
+    date = models.DateField("дата")
+    start_time = models.TimeField("начало")
+    end_time = models.TimeField("окончание")
+    topic = models.CharField("тема", max_length=200, blank=True)
+
+    class Meta:
+        verbose_name = "занятие"
+        verbose_name_plural = "занятия"
+        ordering = ["date", "start_time"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(end_time__gt=F("start_time")),
+                name="lesson_end_after_start",
+                violation_error_message="Окончание занятия должно быть позже начала.",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.group} {self.date:%d.%m.%Y} {self.start_time:%H:%M}"
+
+    def clean(self):
+        """Проверка накладок: аудитория, группа и преподаватель должны быть свободны."""
+        if not (self.date and self.start_time and self.end_time):
+            return
+        # Занятия этого дня, которые пересекаются по времени с текущим
+        same_time = Lesson.objects.filter(
+            date=self.date,
+            start_time__lt=self.end_time,
+            end_time__gt=self.start_time,
+        ).exclude(pk=self.pk)
+        if self.room_id and same_time.filter(room_id=self.room_id).exists():
+            raise ValidationError({"room": "Аудитория в это время занята."})
+        if self.group_id:
+            if same_time.filter(group_id=self.group_id).exists():
+                raise ValidationError({"group": "У группы в это время другое занятие."})
+            if same_time.filter(group__teacher_id=self.group.teacher_id).exists():
+                raise ValidationError({"group": "Преподаватель в это время занят."})
