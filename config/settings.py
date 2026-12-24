@@ -22,6 +22,7 @@ INSTALLED_APPS = [
     "users",
     "courses",
     "study",
+    "content",
 ]
 
 MIDDLEWARE = [
