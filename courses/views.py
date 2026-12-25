@@ -1,5 +1,6 @@
 """Открытые страницы о языках, курсах, группах и расписании."""
 
+import re
 from datetime import timedelta
 from itertools import groupby
 
@@ -7,7 +8,7 @@ from django.db.models import Count, Min, Q
 from django.utils import timezone
 from django.views.generic import DetailView, ListView, TemplateView
 
-from config.breadcrumbs import PageMixin
+from config.pages import PageMixin
 from content.models import News
 
 from .forms import CourseFilterForm, ScheduleFilterForm
@@ -22,7 +23,7 @@ def open_groups():
 
 
 class HomeView(PageMixin, TemplateView):
-    """Главная страница: таблица «язык – уровень», ближайшие группы и новости."""
+    """Главная: таблица «язык – уровень», ближайшие группы и новости."""
 
     template_name = "home.html"
     title = "Главная"
@@ -32,11 +33,19 @@ class HomeView(PageMixin, TemplateView):
         levels = list(Level.objects.all())
         # Курс на пересечении языка и уровня; если курса нет, ячейка пустая
         courses = {}
-        for course in Course.objects.filter(is_active=True).select_related("level"):
+        for course in Course.objects.filter(is_active=True).select_related(
+            "level"
+        ):
             courses.setdefault((course.language_id, course.level_id), course)
         context["levels"] = levels
         context["board"] = [
-            (language, [(level, courses.get((language.pk, level.pk))) for level in levels])
+            (
+                language,
+                [
+                    (level, courses.get((language.pk, level.pk)))
+                    for level in levels
+                ],
+            )
             for language in Language.objects.all()
         ]
         context["groups"] = open_groups().order_by("start_date")[:4]
@@ -65,10 +74,12 @@ class LanguageView(PageMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["courses"] = self.object.courses.filter(is_active=True).select_related(
-            "language", "level"
+        context["courses"] = self.object.courses.filter(
+            is_active=True
+        ).select_related("language", "level")
+        context["teachers"] = self.object.teachers.prefetch_related(
+            "languages"
         )
-        context["teachers"] = self.object.teachers.prefetch_related("languages")
         return context
 
 
@@ -93,18 +104,28 @@ class CourseListView(PageMixin, ListView):
 
     def get_queryset(self):
         self.form = CourseFilterForm(self.request.GET)
-        courses = Course.objects.filter(is_active=True).select_related("language", "level")
+        courses = Course.objects.filter(is_active=True).select_related(
+            "language", "level"
+        )
         self.form.is_valid()  # поля с ошибкой просто не попадут в cleaned_data
         data = self.form.cleaned_data
-        if data.get("q"):
-            courses = courses.filter(
-                Q(title__icontains=data["q"]) | Q(description__icontains=data["q"])
-            )
+        for word in data.get("q", "").split():
+            courses = courses.filter(self.search(word))
         if data.get("language"):
             courses = courses.filter(language=data["language"])
         if data.get("level"):
             courses = courses.filter(level=data["level"])
         return courses
+
+    @staticmethod
+    def search(word):
+        """Слово есть в курсе, языке или уровне. Буквы е и ё равны."""
+        pattern = re.sub("[её]", "[её]", re.escape(word.lower()))
+        fields = ("title", "description", "language__name", "level__code")
+        condition = Q()
+        for field in fields:
+            condition |= Q(**{f"{field}__iregex": pattern})
+        return condition
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(form=self.form, **kwargs)
@@ -115,11 +136,15 @@ class CourseView(PageMixin, DetailView):
 
     template_name = "courses/course.html"
     parents = [("Курсы", "courses")]
-    queryset = Course.objects.filter(is_active=True).select_related("language", "level")
+    queryset = Course.objects.filter(is_active=True).select_related(
+        "language", "level"
+    )
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["groups"] = open_groups().filter(course=self.object).order_by("start_date")
+        context["groups"] = (
+            open_groups().filter(course=self.object).order_by("start_date")
+        )
         return context
 
 
@@ -140,7 +165,9 @@ class PriceListView(PageMixin, ListView):
     template_name = "courses/price_list.html"
     title = "Стоимость"
     context_object_name = "courses"
-    queryset = Course.objects.filter(is_active=True).select_related("language", "level")
+    queryset = Course.objects.filter(is_active=True).select_related(
+        "language", "level"
+    )
 
 
 class TeacherListView(PageMixin, ListView):
@@ -185,19 +212,27 @@ class ScheduleView(PageMixin, TemplateView):
         if data.get("teacher"):
             lessons = lessons.filter(group__teacher=data["teacher"])
 
-        # Если неделя не выбрана, открывается неделя ближайшего занятия
-        day = data.get("week")
-        if not day:
-            today = timezone.localdate()
-            nearest = lessons.filter(date__gte=today).order_by("date").first()
-            day = nearest.date if nearest else today
+        # Если неделя не выбрана, открывается неделя ближайшего занятия,
+        # а когда все занятия уже прошли – неделя последнего
+        today = timezone.localdate()
+        nearest = (
+            lessons.filter(date__gte=today).order_by("date").first()
+            or lessons.order_by("date").last()
+        )
+        day = data.get("week") or (nearest.date if nearest else today)
         monday = day - timedelta(days=day.weekday())
         sunday = monday + timedelta(days=6)
 
-        week = lessons.filter(date__range=(monday, sunday)).order_by("date", "start_time")
+        week = lessons.filter(date__range=(monday, sunday)).order_by(
+            "date", "start_time"
+        )
         context.update(
             form=form,
-            days=[(date, list(items)) for date, items in groupby(week, lambda x: x.date)],
+            nearest_week=nearest and self.week_url(nearest.date),
+            days=[
+                (date, list(items))
+                for date, items in groupby(week, lambda x: x.date)
+            ],
             monday=monday,
             sunday=sunday,
             previous_week=self.week_url(monday - timedelta(days=7)),
@@ -208,7 +243,10 @@ class ScheduleView(PageMixin, TemplateView):
     def get_lessons(self):
         """Все занятия. В личном кабинете метод переопределён."""
         return Lesson.objects.select_related(
-            "group__course__language", "group__course__level", "group__teacher", "room"
+            "group__course__language",
+            "group__course__level",
+            "group__teacher",
+            "room",
         )
 
     def week_url(self, monday):

@@ -11,7 +11,9 @@ from .models import Language, Level, Teacher
 class CourseFilterForm(forms.Form):
     """Отбор курсов по языку, уровню и словам в названии."""
 
-    q = forms.CharField(label="Название или описание", max_length=100, required=False)
+    q = forms.CharField(
+        label="Название или описание", max_length=100, required=False
+    )
     language = forms.ModelChoiceField(
         Language.objects.all(),
         label="Язык",

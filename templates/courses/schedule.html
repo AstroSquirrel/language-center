@@ -4,7 +4,6 @@
 <form class="filter" method="get">
   <p><label for="id_language">Язык</label>{{ form.language }}</p>
   <p><label for="id_teacher">Преподаватель</label>{{ form.teacher }}</p>
-  <input type="hidden" name="week" value="{{ monday|date:'Y-m-d' }}">
   <p><button class="button">Показать</button> <a href="{% url 'schedule' %}">Сбросить</a></p>
 </form>
 {% include "courses/week.html" %}
