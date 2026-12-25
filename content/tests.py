@@ -1,24 +1,21 @@
 """Проверки открытых страниц сайта."""
 
-from io import StringIO
-
-from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
 from config.context import MENU
+from config.testing import DemoDataTestCase
 from courses.models import Course, Language, Teacher
 
 from .models import Feedback, News
 
 
-class OpenPagesTests(TestCase):
-    @classmethod
-    def setUpTestData(cls):
-        call_command("demo_data", stdout=StringIO())
-
+class OpenPagesTests(DemoDataTestCase):
     def test_every_page_opens_and_has_breadcrumbs(self):
-        pages = [reverse(name) for name, _ in MENU] + [reverse("home"), reverse("privacy")]
+        pages = [reverse(name) for name, _ in MENU] + [
+            reverse("home"),
+            reverse("privacy"),
+        ]
         for model in (Course, Language, Teacher, News):
             pages.append(model.objects.first().get_absolute_url())
         for page in pages:
@@ -30,11 +27,32 @@ class OpenPagesTests(TestCase):
 
     def test_levels_go_from_easy_to_hard(self):
         levels = self.client.get(reverse("levels")).context["levels"]
-        self.assertEqual([x.code for x in levels], ["A1", "A2", "B1", "B2", "C1"])
+        self.assertEqual(
+            [x.code for x in levels], ["A1", "A2", "B1", "B2", "C1"]
+        )
 
     def test_course_filter(self):
-        response = self.client.get(reverse("courses"), {"language": "german", "level": "B1"})
-        self.assertEqual([x.slug for x in response.context["courses"]], ["german-b1"])
+        response = self.client.get(
+            reverse("courses"), {"language": "german", "level": "B1"}
+        )
+        self.assertEqual(
+            [x.slug for x in response.context["courses"]], ["german-b1"]
+        )
+
+    def test_course_search(self):
+        for query, slug in (
+            ("для учебы", "english-b2"),
+            ("немецкий B1", "german-b1"),
+        ):
+            with self.subTest(query=query):
+                found = self.client.get(reverse("courses"), {"q": query})
+                self.assertIn(slug, [x.slug for x in found.context["courses"]])
+
+    def test_schedule_filter_opens_week_with_lessons(self):
+        page = self.client.get(reverse("schedule"), {"language": "spanish"})
+        days = page.context["days"]
+        codes = {x.group.code[:2] for _, lessons in days for x in lessons}
+        self.assertEqual(codes, {"ES"})
 
     def test_wrong_filter_does_not_break_page(self):
         for page, query in (
@@ -43,11 +61,15 @@ class OpenPagesTests(TestCase):
             ("schedule", {"week": "0001-01-01"}),
         ):
             with self.subTest(query=query):
-                self.assertEqual(self.client.get(reverse(page), query).status_code, 200)
+                self.assertEqual(
+                    self.client.get(reverse(page), query).status_code, 200
+                )
 
     def test_hidden_course_is_not_available(self):
         Course.objects.filter(slug="english-a1").update(is_active=False)
-        self.assertEqual(self.client.get("/courses/english-a1/").status_code, 404)
+        self.assertEqual(
+            self.client.get("/courses/english-a1/").status_code, 404
+        )
 
     def test_unknown_address(self):
         response = self.client.get("/no-such-page/")
@@ -63,7 +85,9 @@ class FeedbackTests(TestCase):
     }
 
     def send(self, **changes):
-        return self.client.post(reverse("contacts"), self.data | changes, follow=True)
+        return self.client.post(
+            reverse("contacts"), self.data | changes, follow=True
+        )
 
     def test_question_is_saved(self):
         self.assertContains(self.send(), "Вопрос отправлен")
@@ -77,5 +101,7 @@ class FeedbackTests(TestCase):
             {"website": "http://spam.example"},
         ):
             with self.subTest(changes=changes):
-                self.assertContains(self.send(**changes), "Вопрос не отправлен")
+                self.assertContains(
+                    self.send(**changes), "Вопрос не отправлен"
+                )
         self.assertEqual(Feedback.objects.count(), 0)

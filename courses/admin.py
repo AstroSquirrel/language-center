@@ -13,7 +13,14 @@ class LanguageAdmin(admin.ModelAdmin):
 
 @admin.register(Course)
 class CourseAdmin(admin.ModelAdmin):
-    list_display = ("title", "language", "level", "hours", "price", "is_active")
+    list_display = (
+        "title",
+        "language",
+        "level",
+        "hours",
+        "price",
+        "is_active",
+    )
     list_filter = ("language", "level", "is_active")
     search_fields = ("title",)
 
