@@ -79,6 +79,8 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 AUTH_USER_MODEL = "users.User"
+LOGIN_URL = "login"
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 7  # через неделю нужно войти заново
 
 LANGUAGE_CODE = "ru-ru"
 TIME_ZONE = "Europe/Moscow"

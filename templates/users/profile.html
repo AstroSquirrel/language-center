@@ -1,0 +1,9 @@
+{% extends "study/base.html" %}
+{% block page %}
+<p>Логин: <b>{{ user.username }}</b>, роль: {{ user.get_role_display|lower }}. <a href="{% url 'password' %}">Сменить пароль</a></p>
+<form class="form" method="post" novalidate>
+  {% csrf_token %}
+  {% include "form_fields.html" %}
+  <p><button class="button">Сохранить</button></p>
+</form>
+{% endblock %}

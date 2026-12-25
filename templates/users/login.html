@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Вход</h1>
+{% if next %}<p class="lead">Чтобы открыть эту страницу, войдите в свою учётную запись.</p>{% endif %}
+<form class="form" method="post">
+  {% csrf_token %}
+  {% include "form_fields.html" %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <p><button class="button">Войти</button></p>
+</form>
+<p>Нет учётной записи? <a href="{% url 'register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Зарегистрируйтесь</a>.<br>
+Забыли пароль? <a href="{% url 'contacts' %}">Напишите нам</a>, сотрудник выдаст новый.</p>
+{% endblock %}

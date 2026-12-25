@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Регистрация</h1>
+<p class="lead">Учётная запись нужна, чтобы отправить заявку на курс, а потом следить за расписанием, оценками и оплатой.</p>
+<form class="form" method="post" novalidate>
+  {% csrf_token %}
+  {% include "form_fields.html" %}
+  <input type="hidden" name="next" value="{% firstof request.POST.next request.GET.next %}">
+  <p><button class="button">Зарегистрироваться</button></p>
+</form>
+<p>Уже есть учётная запись? <a href="{% url 'login' %}">Войдите</a>.</p>
+{% endblock %}

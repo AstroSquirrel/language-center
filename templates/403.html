@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Нет доступа{% endblock %}
+{% block crumb %}Нет доступа{% endblock %}
+{% block content %}
+<h1>Нет доступа</h1>
+<p>Эта страница предназначена для пользователей с другой ролью. Вы вошли как {{ user }}, роль – {{ user.get_role_display|lower }}.</p>
+<p><a class="button" href="{% url 'home' %}">На главную</a></p>
+{% endblock %}

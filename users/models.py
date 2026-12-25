@@ -34,6 +34,16 @@ class User(AbstractUser):
         return " ".join(part for part in parts if part)
 
     @property
+    def is_client(self):
+        """Слушатель курсов."""
+        return self.role == self.Role.CLIENT
+
+    @property
+    def start_page(self):
+        """Название страницы, которая открывается после входа."""
+        return "account" if self.is_client else "profile"
+
+    @property
     def is_center_staff(self):
         """Сотрудник центра: менеджер или администратор."""
         return self.role in (self.Role.MANAGER, self.Role.ADMIN)

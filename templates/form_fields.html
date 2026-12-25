@@ -1,0 +1,10 @@
+{# Поля формы с подсказками и ошибками #}
+{{ form.non_field_errors }}
+{% for field in form %}
+  {% if field.name == "consent" %}
+    <p class="check"><label>{{ field }} Согласен на <a href="{% url 'privacy' %}">обработку персональных данных</a></label></p>
+  {% else %}
+    <p>{{ field.label_tag }}{{ field }}{% if field.help_text %}<small id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>{% endif %}</p>
+  {% endif %}
+  {{ field.errors }}
+{% endfor %}
