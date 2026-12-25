@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ teacher }}</h1>
+<div class="columns">
+  <p>{{ teacher.about }}</p>
+  <dl class="summary">
+    <dt>Языки</dt><dd>{% for language in teacher.languages.all %}<span class="tag" style="--cover: {{ language.color }}">{{ language }}</span> {% endfor %}</dd>
+    <dt>Стаж, лет</dt><dd>{{ teacher.experience }}</dd>
+  </dl>
+</div>
+<section>
+  <h2>Группы</h2>
+  {% if groups %}{% include "courses/groups_table.html" %}
+  <p><a href="{% url 'schedule' %}?teacher={{ teacher.pk }}">Расписание преподавателя</a></p>
+  {% else %}<p class="empty-note">Сейчас групп нет.</p>{% endif %}
+</section>
+{% endblock %}

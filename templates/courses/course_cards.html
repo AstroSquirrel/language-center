@@ -1,0 +1,13 @@
+{% load humanize %}
+<ul class="courses">
+  {% for course in courses %}
+  <li style="--cover: {{ course.language.color }}">
+    <a class="cover" href="{{ course.get_absolute_url }}" tabindex="-1" aria-hidden="true"><b>{{ course.level.code }}</b></a>
+    <div>
+      <h3><a href="{{ course.get_absolute_url }}">{{ course.title }}</a></h3>
+      <p>{{ course.description|truncatewords:18 }}</p>
+      <p class="facts">{{ course.hours }} ак. ч., {{ course.price|floatformat:0|intcomma }} ₽</p>
+    </div>
+  </li>
+  {% endfor %}
+</ul>

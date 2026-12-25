@@ -1,0 +1,20 @@
+{% if groups %}
+<div class="table-scroll">
+<table class="stack">
+  <thead><tr><th>Группа</th><th>Курс</th><th>Преподаватель</th><th>Начало</th><th>Мест</th></tr></thead>
+  <tbody>
+    {% for group in groups %}
+    <tr>
+      <td data-label="Группа"><span class="tag" style="--cover: {{ group.course.language.color }}">{{ group.code }}</span></td>
+      <td data-label="Курс"><a href="{{ group.course.get_absolute_url }}">{{ group.course }}</a></td>
+      <td data-label="Преподаватель"><a href="{{ group.teacher.get_absolute_url }}">{{ group.teacher }}</a></td>
+      <td data-label="Начало">{{ group.start_date|date:"j E Y" }}</td>
+      <td data-label="Мест">{% if group.status != "open" %}набор закрыт{% elif group.free_seats %}{{ group.free_seats }} из {{ group.capacity }}{% else %}мест нет{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty-note">Сейчас открытых групп нет. <a href="{% url 'contacts' %}">Напишите нам</a>, и мы сообщим о следующем наборе.</p>
+{% endif %}

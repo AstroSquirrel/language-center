@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Набор в группы</h1>
+<p class="lead">Группы, в которых ещё есть места. Дни и время занятий смотрите в <a href="{% url 'schedule' %}">расписании</a>.</p>
+{% include "courses/groups_table.html" %}
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block content %}
+<div class="title-bar" style="--cover: {{ course.language.color }}"><b>{{ course.level.code }}</b><h1>{{ course.title }}</h1></div>
+<div class="columns">
+  <div>
+    <p>{{ course.description|linebreaksbr }}</p>
+    {% if course.level.description %}<h2>Чему вы научитесь</h2><p>{{ course.level.description }}</p>{% endif %}
+  </div>
+  <dl class="summary">
+    <dt>Язык</dt><dd><a href="{{ course.language.get_absolute_url }}">{{ course.language }}</a></dd>
+    <dt>Уровень</dt><dd>{{ course.level }}</dd>
+    <dt>Объём</dt><dd>{{ course.hours }} академических часов</dd>
+    <dt>Стоимость</dt><dd>{{ course.price|floatformat:0|intcomma }} ₽</dd>
+  </dl>
+</div>
+<section>
+  <h2>Открытые группы</h2>
+  {% include "courses/groups_table.html" %}
+  <p><a href="{% url 'enroll' %}">Как записаться на курс</a></p>
+</section>
+{% endblock %}

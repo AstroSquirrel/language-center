@@ -1,0 +1,12 @@
+<ul class="teachers">
+  {% for teacher in teachers %}
+  <li>
+    {% if teacher.photo %}<img src="{{ teacher.photo.url }}" alt="">{% else %}<span class="initials" aria-hidden="true">{{ teacher.initials }}</span>{% endif %}
+    <div>
+      <h3><a href="{{ teacher.get_absolute_url }}">{{ teacher }}</a></h3>
+      <p>{% for language in teacher.languages.all %}<span class="tag" style="--cover: {{ language.color }}">{{ language }}</span> {% endfor %}</p>
+      <p class="facts">Стаж, лет: {{ teacher.experience }}</p>
+    </div>
+  </li>
+  {% endfor %}
+</ul>

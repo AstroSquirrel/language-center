@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block content %}
+<h1>Языки</h1>
+<p class="lead">У каждого языка на сайте свой цвет: по нему легко найти нужные курсы и занятия в расписании.</p>
+<ul class="languages">
+  {% for language in languages %}
+  <li style="--cover: {{ language.color }}">
+    <h2><a href="{{ language.get_absolute_url }}">{{ language }}</a></h2>
+    <p>{{ language.description }}</p>
+    <p class="facts">Курсов: {{ language.course_count }}{% if language.price_from %}, от {{ language.price_from|floatformat:0|intcomma }} ₽{% endif %}</p>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

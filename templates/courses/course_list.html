@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Курсы</h1>
+<form class="filter" method="get">
+  <p><label for="id_q">Поиск</label>{{ form.q }}</p>
+  <p><label for="id_language">Язык</label>{{ form.language }}</p>
+  <p><label for="id_level">Уровень</label>{{ form.level }}</p>
+  <p><button class="button">Найти</button> <a href="{% url 'courses' %}">Сбросить</a></p>
+</form>
+{% if courses %}
+  <p class="count">Найдено курсов: {{ paginator.count }}</p>
+  {% include "courses/course_cards.html" %}
+  {% include "pages.html" %}
+{% else %}
+  <p class="empty-note">По этим условиям курсов нет. Измените запрос или <a href="{% url 'courses' %}">посмотрите все курсы</a>.</p>
+{% endif %}
+{% endblock %}

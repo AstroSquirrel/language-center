@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="title-bar" style="--cover: {{ language.color }}"><h1>{{ language }}</h1></div>
+<p class="lead">{{ language.description }}</p>
+<section>
+  <h2>Курсы</h2>
+  {% if courses %}{% include "courses/course_cards.html" %}{% else %}<p class="empty-note">Курсы этого языка пока не открыты.</p>{% endif %}
+</section>
+<section>
+  <h2>Преподаватели</h2>
+  {% if teachers %}{% include "courses/teacher_cards.html" %}{% else %}<p class="empty-note">Преподаватели ещё не назначены.</p>{% endif %}
+</section>
+{% endblock %}

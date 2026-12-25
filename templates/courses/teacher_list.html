@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Преподаватели</h1>
+{% if teachers %}{% include "courses/teacher_cards.html" %}{% else %}<p class="empty-note">Список преподавателей пока не заполнен.</p>{% endif %}
+{% endblock %}

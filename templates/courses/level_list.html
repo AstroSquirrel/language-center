@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Уровни</h1>
+<p class="lead">Курсы разделены по общеевропейской шкале. Выберите описание, которое ближе всего к тому, что вы уже умеете, и записывайтесь на следующий уровень.</p>
+<dl class="levels">
+  {% for level in levels %}
+  <div>
+    <dt><b>{{ level.code }}</b> {{ level.name }}</dt>
+    <dd>
+      <p>{{ level.description }}</p>
+      <p>{% if level.course_count %}<a href="{% url 'courses' %}?level={{ level.code }}">Курсы уровня {{ level.code }}: {{ level.course_count }}</a>{% else %}Курсов этого уровня пока нет{% endif %}</p>
+    </dd>
+  </div>
+  {% endfor %}
+</dl>
+{% endblock %}
