@@ -4,7 +4,7 @@
 <section class="hero">
   <h1>Выберите язык и уровень</h1>
   <p class="lead">Занятия в небольших группах для студентов, сотрудников и всех желающих. Не знаете свой уровень? <a href="{% url 'levels' %}">Сравните описания</a>.</p>
-  <div class="board">
+  <div class="board" style="--levels: {{ levels|length }}">
     {% for language, cells in board %}
       <div class="board-row" style="--cover: {{ language.color }}">
         <a class="board-name" href="{{ language.get_absolute_url }}">{{ language }}</a>

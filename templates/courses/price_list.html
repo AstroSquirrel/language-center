@@ -5,18 +5,18 @@
 <p class="lead">Цена указана за весь курс. Её фиксируют в договоре, оплачивать можно частями.</p>
 {% regroup courses by language as groups %}
 <div class="table-scroll">
-<table class="prices">
+<table class="prices stack">
   <thead><tr><th>Курс</th><th>Уровень</th><th class="number">Часов</th><th class="number">Стоимость</th><th class="number">За час</th></tr></thead>
   {% for group in groups %}
   <tbody style="--cover: {{ group.grouper.color }}">
     <tr><th class="language" colspan="5" scope="colgroup">{{ group.grouper }}</th></tr>
     {% for course in group.list %}
     <tr>
-      <td><a href="{{ course.get_absolute_url }}">{{ course.title }}</a></td>
-      <td>{{ course.level.code }}</td>
-      <td class="number">{{ course.hours }}</td>
-      <td class="number">{{ course.price|floatformat:0|intcomma }} ₽</td>
-      <td class="number">{{ course.hour_price|floatformat:0 }} ₽</td>
+      <td data-label="Курс"><a href="{{ course.get_absolute_url }}">{{ course.title }}</a></td>
+      <td data-label="Уровень">{{ course.level.code }}</td>
+      <td class="number" data-label="Часов">{{ course.hours }}</td>
+      <td class="number" data-label="Стоимость">{{ course.price|floatformat:0|intcomma }} ₽</td>
+      <td class="number" data-label="За час">{{ course.hour_price|floatformat:0 }} ₽</td>
     </tr>
     {% endfor %}
   </tbody>

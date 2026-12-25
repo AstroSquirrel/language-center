@@ -6,15 +6,15 @@
   {% if item.total %}
   <p>Посещено занятий: <b>{{ item.visited }} из {{ item.total }}</b>{% if item.average %}, средняя оценка: <b>{{ item.average|floatformat:1 }}</b>{% endif %}</p>
   <div class="table-scroll">
-  <table class="marks">
+  <table class="stack">
     <thead><tr><th>Дата</th><th>Тема</th><th>Посещение</th><th class="number">Оценка</th></tr></thead>
     <tbody>
       {% for mark in item.marks %}
       <tr>
-        <td class="nowrap">{{ mark.lesson.date|date:"d.m.Y" }}</td>
-        <td>{{ mark.lesson.topic|default:"Практическое занятие" }}</td>
-        <td>{% if mark.is_present %}да{% else %}<span class="absent">пропуск</span>{% endif %}</td>
-        <td class="number">{{ mark.grade|default_if_none:"" }}</td>
+        <td data-label="Дата">{{ mark.lesson.date|date:"d.m.Y" }}</td>
+        <td data-label="Тема">{{ mark.lesson.topic|default:"Практическое занятие" }}</td>
+        <td data-label="Посещение">{% if mark.is_present %}да{% else %}<span class="absent">пропуск</span>{% endif %}</td>
+        <td class="number" data-label="Оценка">{{ mark.grade|default_if_none:"–" }}</td>
       </tr>
       {% endfor %}
     </tbody>
