@@ -252,5 +252,6 @@ small { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
 }
 @media (max-width: 620px) {
   .header-row { flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }
+  .brand { flex: 1; min-width: 0; }
   .user { order: 3; width: 100%; margin: 0; }
 }
