@@ -1,7 +1,16 @@
 """Пользователи системы и их роли."""
 
-from django.contrib.auth.models import AbstractUser
+from django.contrib.auth.models import AbstractUser, UserManager
 from django.db import models
+from django.db.models.functions import Lower
+
+
+class CenterUserManager(UserManager):
+    """Команда createsuperuser создаёт пользователя с ролью администратора."""
+
+    def create_superuser(self, *args, **kwargs):
+        kwargs.setdefault("role", User.Role.ADMIN)
+        return super().create_superuser(*args, **kwargs)
 
 
 class User(AbstractUser):
@@ -19,10 +28,20 @@ class User(AbstractUser):
     phone = models.CharField("телефон", max_length=20, blank=True)
     birth_date = models.DateField("дата рождения", null=True, blank=True)
 
+    objects = CenterUserManager()
+
     class Meta:
         verbose_name = "пользователь"
         verbose_name_plural = "пользователи"
         ordering = ["last_name", "first_name"]
+        constraints = [
+            models.UniqueConstraint(
+                Lower("email"),
+                condition=~models.Q(email=""),
+                name="one_user_per_email",
+                violation_error_message="Эта почта уже занята.",
+            ),
+        ]
 
     def __str__(self):
         return self.full_name or self.username

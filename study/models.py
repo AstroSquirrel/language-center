@@ -5,11 +5,22 @@ from decimal import Decimal
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
-from django.db import models
-from django.db.models import Sum
+from django.db import connection, models
+from django.db.models import Exists, OuterRef, Sum
 from django.utils import timezone
 
 from courses.models import Course, Group, Lesson
+
+
+def locked(model):
+    """Записи модели, а внутри транзакции – с блокировкой строк.
+
+    Благодаря блокировке два сотрудника не займут одно и то же место
+    и не примут оплату дважды, даже если нажмут кнопку одновременно.
+    """
+    if connection.in_atomic_block:
+        return model.objects.select_for_update()
+    return model.objects.all()
 
 
 class Application(models.Model):
@@ -29,7 +40,10 @@ class Application(models.Model):
         verbose_name="слушатель",
     )
     course = models.ForeignKey(
-        Course, on_delete=models.PROTECT, related_name="applications", verbose_name="курс"
+        Course,
+        on_delete=models.PROTECT,
+        related_name="applications",
+        verbose_name="курс",
     )
     comment = models.TextField("пожелания", blank=True)
     status = models.CharField(
@@ -57,7 +71,9 @@ class Application(models.Model):
                 fields=["client", "course"],
                 condition=models.Q(status__in=["new", "in_work"]),
                 name="one_open_application_per_course",
-                violation_error_message="Заявка на этот курс уже рассматривается.",
+                violation_error_message=(
+                    "Заявка на этот курс уже рассматривается."
+                ),
             ),
         ]
 
@@ -80,10 +96,17 @@ class Enrollment(models.Model):
         verbose_name="слушатель",
     )
     group = models.ForeignKey(
-        Group, on_delete=models.PROTECT, related_name="enrollments", verbose_name="группа"
+        Group,
+        on_delete=models.PROTECT,
+        related_name="enrollments",
+        verbose_name="группа",
     )
-    contract_number = models.CharField("номер договора", max_length=20, unique=True)
-    contract_date = models.DateField("дата договора", default=timezone.localdate)
+    contract_number = models.CharField(
+        "номер договора", max_length=20, unique=True
+    )
+    contract_date = models.DateField(
+        "дата договора", default=timezone.localdate
+    )
     price = models.DecimalField(
         "стоимость по договору, руб.",
         max_digits=10,
@@ -108,20 +131,48 @@ class Enrollment(models.Model):
         return f"Договор {self.contract_number}"
 
     def clean(self):
-        """Не даёт зачислить слушателя сверх числа мест в группе."""
-        if self.group_id and self.is_active:
-            taken = (
-                Enrollment.objects.filter(group_id=self.group_id, is_active=True)
-                .exclude(pk=self.pk)
-                .count()
+        """Проверяет слушателя, группу, свободные места и стоимость."""
+        if self.client_id and not self.client.is_client:
+            raise ValidationError(
+                {"client": "Зачислить можно только слушателя."}
             )
-            if taken >= self.group.capacity:
-                raise ValidationError({"group": "В группе нет свободных мест."})
+        if self.group_id and self.is_active:
+            self.check_group()
+        if self.pk and self.price is not None and self.price < self.paid:
+            raise ValidationError(
+                {"price": "По договору уже оплачено больше."}
+            )
+
+    def check_group(self):
+        """Группа не закрыта, в ней есть место, занятия не совпадают."""
+        group = locked(Group).get(pk=self.group_id)
+        if self._state.adding and group.status == Group.Status.FINISHED:
+            raise ValidationError(
+                {"group": "Обучение в этой группе завершено."}
+            )
+        others = Enrollment.objects.filter(is_active=True).exclude(pk=self.pk)
+        if others.filter(group=group).count() >= group.capacity:
+            raise ValidationError({"group": "В группе нет свободных мест."})
+        same_time = Lesson.objects.filter(
+            group__enrollments__in=others.filter(client_id=self.client_id),
+            date=OuterRef("date"),
+            start_time__lt=OuterRef("end_time"),
+            end_time__gt=OuterRef("start_time"),
+        ).exclude(group=group)
+        if group.lessons.filter(Exists(same_time)).exists():
+            raise ValidationError(
+                {
+                    "group": "Занятия совпадают по времени "
+                    "с другой группой слушателя."
+                }
+            )
 
     @property
     def paid(self):
         """Сумма всех оплат по договору."""
-        return self.payments.aggregate(total=Sum("amount"))["total"] or Decimal("0")
+        return self.payments.aggregate(total=Sum("amount"))[
+            "total"
+        ] or Decimal("0")
 
     @property
     def debt(self):
@@ -133,7 +184,10 @@ class Attendance(models.Model):
     """Отметка о посещении занятия и оценка."""
 
     lesson = models.ForeignKey(
-        Lesson, on_delete=models.CASCADE, related_name="attendance", verbose_name="занятие"
+        Lesson,
+        on_delete=models.CASCADE,
+        related_name="attendance",
+        verbose_name="занятие",
     )
     enrollment = models.ForeignKey(
         Enrollment,
@@ -162,12 +216,16 @@ class Attendance(models.Model):
         return f"{self.enrollment.client} – {self.lesson}"
 
     def clean(self):
-        """Отметку можно поставить только слушателю группы, у которой было занятие."""
+        """Отметка ставится только слушателю группы этого занятия."""
         if self.lesson_id and self.enrollment_id:
             if self.lesson.group_id != self.enrollment.group_id:
-                raise ValidationError("Слушатель не состоит в группе этого занятия.")
+                raise ValidationError(
+                    "Слушатель не состоит в группе этого занятия."
+                )
         if self.grade and not self.is_present:
-            raise ValidationError({"grade": "Отсутствующему оценка не ставится."})
+            raise ValidationError(
+                {"grade": "Отсутствующему оценка не ставится."}
+            )
 
 
 class Payment(models.Model):
@@ -179,7 +237,10 @@ class Payment(models.Model):
         TRANSFER = "transfer", "Безналичный перевод"
 
     enrollment = models.ForeignKey(
-        Enrollment, on_delete=models.PROTECT, related_name="payments", verbose_name="договор"
+        Enrollment,
+        on_delete=models.PROTECT,
+        related_name="payments",
+        verbose_name="договор",
     )
     amount = models.DecimalField(
         "сумма, руб.",
@@ -201,7 +262,12 @@ class Payment(models.Model):
     def clean(self):
         """Сумма оплат не может быть больше стоимости договора."""
         if self.enrollment_id and self.amount:
+            locked(Enrollment).get(pk=self.enrollment_id)
             others = self.enrollment.payments.exclude(pk=self.pk)
-            total = others.aggregate(total=Sum("amount"))["total"] or Decimal("0")
+            total = others.aggregate(total=Sum("amount"))["total"] or Decimal(
+                "0"
+            )
             if total + self.amount > self.enrollment.price:
-                raise ValidationError({"amount": "Сумма больше остатка по договору."})
+                raise ValidationError(
+                    {"amount": "Сумма больше остатка по договору."}
+                )

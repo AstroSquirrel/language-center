@@ -17,7 +17,9 @@ class Language(models.Model):
         "цвет на сайте",
         max_length=7,
         default="#3D5A80",
-        validators=[RegexValidator(r"^#[0-9A-Fa-f]{6}$", "Укажите цвет вида #3D5A80.")],
+        validators=[
+            RegexValidator(r"^#[0-9A-Fa-f]{6}$", "Укажите цвет вида #3D5A80.")
+        ],
     )
 
     class Meta:
@@ -54,10 +56,16 @@ class Course(models.Model):
     title = models.CharField("название", max_length=150)
     slug = models.SlugField("адрес страницы", unique=True)
     language = models.ForeignKey(
-        Language, on_delete=models.PROTECT, related_name="courses", verbose_name="язык"
+        Language,
+        on_delete=models.PROTECT,
+        related_name="courses",
+        verbose_name="язык",
     )
     level = models.ForeignKey(
-        Level, on_delete=models.PROTECT, related_name="courses", verbose_name="уровень"
+        Level,
+        on_delete=models.PROTECT,
+        related_name="courses",
+        verbose_name="уровень",
     )
     description = models.TextField("описание")
     hours = models.PositiveSmallIntegerField(
@@ -143,7 +151,10 @@ class Group(models.Model):
 
     code = models.CharField("шифр", max_length=20, unique=True)
     course = models.ForeignKey(
-        Course, on_delete=models.PROTECT, related_name="groups", verbose_name="курс"
+        Course,
+        on_delete=models.PROTECT,
+        related_name="groups",
+        verbose_name="курс",
     )
     teacher = models.ForeignKey(
         Teacher,
@@ -178,10 +189,16 @@ class Lesson(models.Model):
     """Занятие группы в расписании."""
 
     group = models.ForeignKey(
-        Group, on_delete=models.CASCADE, related_name="lessons", verbose_name="группа"
+        Group,
+        on_delete=models.CASCADE,
+        related_name="lessons",
+        verbose_name="группа",
     )
     room = models.ForeignKey(
-        Room, on_delete=models.PROTECT, related_name="lessons", verbose_name="аудитория"
+        Room,
+        on_delete=models.PROTECT,
+        related_name="lessons",
+        verbose_name="аудитория",
     )
     date = models.DateField("дата")
     start_time = models.TimeField("начало")
@@ -196,7 +213,9 @@ class Lesson(models.Model):
             models.CheckConstraint(
                 condition=Q(end_time__gt=F("start_time")),
                 name="lesson_end_after_start",
-                violation_error_message="Окончание занятия должно быть позже начала.",
+                violation_error_message=(
+                    "Окончание занятия должно быть позже начала."
+                ),
             ),
         ]
 
@@ -204,7 +223,7 @@ class Lesson(models.Model):
         return f"{self.group} {self.date:%d.%m.%Y} {self.start_time:%H:%M}"
 
     def clean(self):
-        """Проверка накладок: аудитория, группа и преподаватель должны быть свободны."""
+        """Аудитория, группа и преподаватель должны быть свободны."""
         if not (self.date and self.start_time and self.end_time):
             return
         # Занятия этого дня, которые пересекаются по времени с текущим
@@ -215,8 +234,19 @@ class Lesson(models.Model):
         ).exclude(pk=self.pk)
         if self.room_id and same_time.filter(room_id=self.room_id).exists():
             raise ValidationError({"room": "Аудитория в это время занята."})
+        if self.room_id and self.group_id:
+            if self.group.capacity > self.room.seats:
+                raise ValidationError(
+                    {"room": "Группа не поместится в аудитории."}
+                )
         if self.group_id:
             if same_time.filter(group_id=self.group_id).exists():
-                raise ValidationError({"group": "У группы в это время другое занятие."})
-            if same_time.filter(group__teacher_id=self.group.teacher_id).exists():
-                raise ValidationError({"group": "Преподаватель в это время занят."})
+                raise ValidationError(
+                    {"group": "У группы в это время другое занятие."}
+                )
+            if same_time.filter(
+                group__teacher_id=self.group.teacher_id
+            ).exists():
+                raise ValidationError(
+                    {"group": "Преподаватель в это время занят."}
+                )
