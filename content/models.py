@@ -3,6 +3,7 @@
 from django.conf import settings
 from django.core.validators import FileExtensionValidator
 from django.db import models
+from django.urls import reverse
 from django.utils import timezone
 
 from courses.models import Course
@@ -32,6 +33,9 @@ class News(models.Model):
 
     def __str__(self):
         return self.title
+
+    def get_absolute_url(self):
+        return reverse("news_item", args=[self.slug])
 
 
 class Feedback(models.Model):

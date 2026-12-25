@@ -1,9 +1,10 @@
 """Справочники центра, учебные группы и расписание занятий."""
 
 from django.core.exceptions import ValidationError
-from django.core.validators import MinValueValidator
+from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models
 from django.db.models import F, Q
+from django.urls import reverse
 
 
 class Language(models.Model):
@@ -12,6 +13,12 @@ class Language(models.Model):
     name = models.CharField("название", max_length=50, unique=True)
     slug = models.SlugField("адрес страницы", unique=True)
     description = models.TextField("описание", blank=True)
+    color = models.CharField(
+        "цвет на сайте",
+        max_length=7,
+        default="#3D5A80",
+        validators=[RegexValidator(r"^#[0-9A-Fa-f]{6}$", "Укажите цвет вида #3D5A80.")],
+    )
 
     class Meta:
         verbose_name = "язык"
@@ -21,12 +28,16 @@ class Language(models.Model):
     def __str__(self):
         return self.name
 
+    def get_absolute_url(self):
+        return reverse("language", args=[self.slug])
+
 
 class Level(models.Model):
     """Уровень владения языком (A1, A2, B1 и далее)."""
 
     code = models.CharField("код", max_length=5, unique=True)
     name = models.CharField("название", max_length=50)
+    description = models.TextField("чему научится слушатель", blank=True)
 
     class Meta:
         verbose_name = "уровень"
@@ -68,6 +79,14 @@ class Course(models.Model):
     def __str__(self):
         return self.title
 
+    def get_absolute_url(self):
+        return reverse("course", args=[self.slug])
+
+    @property
+    def hour_price(self):
+        """Стоимость одного академического часа."""
+        return self.price / self.hours
+
 
 class Teacher(models.Model):
     """Преподаватель центра."""
@@ -87,6 +106,14 @@ class Teacher(models.Model):
 
     def __str__(self):
         return self.full_name
+
+    def get_absolute_url(self):
+        return reverse("teacher", args=[self.pk])
+
+    @property
+    def initials(self):
+        """Инициалы для карточки без фотографии."""
+        return "".join(part[0] for part in self.full_name.split()[:2])
 
 
 class Room(models.Model):
@@ -139,6 +166,12 @@ class Group(models.Model):
 
     def __str__(self):
         return self.code
+
+    @property
+    def free_seats(self):
+        """Сколько мест осталось в группе."""
+        taken = self.enrollments.filter(is_active=True).count()
+        return max(self.capacity - taken, 0)
 
 
 class Lesson(models.Model):
