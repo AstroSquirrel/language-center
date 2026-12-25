@@ -9,7 +9,7 @@ from django.test import TestCase
 from courses.models import Course, Group, Language, Lesson, Level, Room, Teacher
 from users.models import User
 
-from .models import Application, Attendance, Enrollment, Payment
+from study.models import Application, Attendance, Enrollment, Payment
 
 
 class StudyRulesTests(TestCase):
