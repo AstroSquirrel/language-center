@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Форма устарела{% endblock %}
+{% block crumb %}Форма устарела{% endblock %}
+{% block content %}
+<h1>Форма устарела</h1>
+<p>Страница была открыта слишком долго или в браузере выключены файлы cookie. Вернитесь назад, обновите страницу и отправьте форму ещё раз.</p>
+<p><a class="button" href="{% url 'home' %}">На главную</a></p>
+{% endblock %}

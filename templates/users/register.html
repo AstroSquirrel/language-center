@@ -5,8 +5,8 @@
 <form class="form" method="post" novalidate>
   {% csrf_token %}
   {% include "form_fields.html" %}
-  <input type="hidden" name="next" value="{% firstof request.POST.next request.GET.next %}">
+  <input type="hidden" name="next" value="{{ next }}">
   <p><button class="button">Зарегистрироваться</button></p>
 </form>
-<p>Уже есть учётная запись? <a href="{% url 'login' %}">Войдите</a>.</p>
+<p>Уже есть учётная запись? <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Войдите</a>.</p>
 {% endblock %}

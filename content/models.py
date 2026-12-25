@@ -15,7 +15,9 @@ class News(models.Model):
     title = models.CharField("заголовок", max_length=200)
     slug = models.SlugField("адрес страницы", unique=True)
     text = models.TextField("текст")
-    published_at = models.DateTimeField("дата публикации", default=timezone.now)
+    published_at = models.DateTimeField(
+        "дата публикации", default=timezone.now
+    )
     is_published = models.BooleanField("опубликована", default=True)
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -60,13 +62,18 @@ class Material(models.Model):
     """Файл с учебными материалами курса."""
 
     course = models.ForeignKey(
-        Course, on_delete=models.CASCADE, related_name="materials", verbose_name="курс"
+        Course,
+        on_delete=models.CASCADE,
+        related_name="materials",
+        verbose_name="курс",
     )
     title = models.CharField("название", max_length=150)
     file = models.FileField(
         "файл",
         upload_to="materials/%Y/%m/",
-        validators=[FileExtensionValidator(["pdf", "docx", "xlsx", "pptx", "mp3"])],
+        validators=[
+            FileExtensionValidator(["pdf", "docx", "xlsx", "pptx", "mp3"])
+        ],
     )
     uploaded_at = models.DateTimeField("загружен", auto_now_add=True)
 
@@ -77,3 +84,11 @@ class Material(models.Model):
 
     def __str__(self):
         return self.title
+
+    @property
+    def size(self):
+        """Размер файла в байтах или None, если файла нет на диске."""
+        try:
+            return self.file.size
+        except FileNotFoundError:
+            return None

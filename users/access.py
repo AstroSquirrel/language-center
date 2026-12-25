@@ -4,7 +4,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 
 
 class RoleRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
-    """Гостя отправляет на вход, пользователю с другой ролью отвечает отказом (403)."""
+    """Гостя отправляет на вход, при другой роли отвечает отказом (403)."""
 
     roles = ()
 

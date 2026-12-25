@@ -7,7 +7,9 @@
   <h2 style="color: {{ course.grouper.language.color }}">{{ course.grouper }}</h2>
   <ul class="files">
     {% for item in course.list %}
-    <li><a href="{% url 'material' item.pk %}">{{ item }}</a> <span class="facts">{{ item.file.size|filesizeformat }}, добавлен {{ item.uploaded_at|date:"j E Y" }}</span></li>
+    {% with size=item.size %}
+    <li>{% if size %}<a href="{% url 'material' item.pk %}">{{ item }}</a> <span class="facts">{{ size|filesizeformat }}, добавлен {{ item.uploaded_at|date:"j E Y" }}</span>{% else %}{{ item }} <span class="facts">файл временно недоступен</span>{% endif %}</li>
+    {% endwith %}
     {% endfor %}
   </ul>
 </section>

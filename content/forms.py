@@ -6,11 +6,13 @@ from .models import Feedback
 
 
 class FeedbackForm(forms.ModelForm):
-    """Обращение посетителя. Поле website скрыто: его заполняют только спам-боты."""
+    """Обращение посетителя. Скрытое поле website заполняют только боты."""
 
     consent = forms.BooleanField(
         label="Согласен на обработку персональных данных",
-        error_messages={"required": "Без согласия обращение отправить нельзя."},
+        error_messages={
+            "required": "Без согласия обращение отправить нельзя."
+        },
     )
     website = forms.CharField(required=False)
 
@@ -27,7 +29,9 @@ class FeedbackForm(forms.ModelForm):
     def clean_text(self):
         text = self.cleaned_data["text"].strip()
         if len(text) < 10:
-            raise forms.ValidationError("Опишите вопрос подробнее, хотя бы 10 символов.")
+            raise forms.ValidationError(
+                "Опишите вопрос подробнее, хотя бы 10 символов."
+            )
         return text
 
     def clean_website(self):
