@@ -1,7 +1,7 @@
 """Заполняет базу данными для показа: python manage.py demo_data
 
 Команду можно запускать повторно: существующие записи обновляются, а не дублируются.
-Преподаватели и новости вымышлены.
+Преподаватели, слушатели и новости вымышлены.
 """
 
 from datetime import date, datetime, time, timedelta
@@ -10,6 +10,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 
+from content.management import demo_study
 from content.models import News
 from courses.models import Course, Group, Language, Lesson, Level, Room, Teacher
 
@@ -158,6 +159,7 @@ class Command(BaseCommand):
             News.objects.update_or_create(
                 slug=slug, defaults={"title": title, "published_at": published, "text": text}
             )
+        demo_study.load(self.stdout)
         self.stdout.write(self.style.SUCCESS("Данные для показа загружены"))
 
     @staticmethod
