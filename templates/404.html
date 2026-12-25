@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Страница не найдена{% endblock %}
+{% block crumb %}Страница не найдена{% endblock %}
+{% block content %}
+<h1>Страница не найдена</h1>
+<p>Такого адреса на сайте нет. Возможно, курс закрыт или в ссылке ошибка.</p>
+<p><a class="button" href="{% url 'courses' %}">Открыть список курсов</a></p>
+{% endblock %}

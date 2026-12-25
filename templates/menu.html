@@ -1,0 +1,5 @@
+<ul>
+  {% for name, label in menu %}
+    <li><a href="{% url name %}"{% if section == name %} aria-current="true"{% endif %}>{{ label }}</a></li>
+  {% endfor %}
+</ul>

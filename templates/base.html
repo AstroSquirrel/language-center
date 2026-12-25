@@ -1,0 +1,50 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ title }}{% endblock %} | Курсы иностранных языков</title>
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <script src="{% static 'js/site.js' %}" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Перейти к содержанию</a>
+  <header class="header">
+    <div class="wrap header-row">
+      <a class="brand" href="{% url 'home' %}">Курсы иностранных языков<span>Университет Витте</span></a>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu">Меню</button>
+    </div>
+    <nav class="menu" id="menu" aria-label="Основное меню">
+      <div class="wrap">
+        {% include "menu.html" %}
+      </div>
+    </nav>
+  </header>
+
+  <nav class="wrap crumbs" aria-label="Вы находитесь здесь">
+    <ol>
+      {% if request.resolver_match.url_name == "home" %}
+        <li aria-current="page">Главная</li>
+      {% else %}
+        <li><a href="{% url 'home' %}">Главная</a></li>
+        {% for name, url in crumbs %}<li><a href="{{ url }}">{{ name }}</a></li>{% endfor %}
+        <li aria-current="page">{% block crumb %}{{ title }}{% endblock %}</li>
+      {% endif %}
+    </ol>
+  </nav>
+
+  <main class="wrap" id="content">
+    {% for message in messages %}
+      <p class="message {{ message.tags }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-row">
+      <p>Автор работы: Куксгаузен Виктор Викторович<br>Учебный проект, Университет Витте, 2026</p>
+      <p><a href="{% url 'contacts' %}">Задать вопрос</a><br><a href="{% url 'privacy' %}">Обработка персональных данных</a></p>
+    </div>
+  </footer>
+</body>
+</html>
