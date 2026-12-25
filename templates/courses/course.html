@@ -17,6 +17,9 @@
 <section>
   <h2>Открытые группы</h2>
   {% include "courses/groups_table.html" %}
-  <p><a href="{% url 'enroll' %}">Как записаться на курс</a></p>
+  {% if not user.is_authenticated or user.is_client %}
+  <p><a class="button" href="{% url 'apply' %}?course={{ course.slug }}">Отправить заявку</a></p>
+  {% endif %}
+  <p><a href="{% url 'enroll' %}">Как проходит запись</a></p>
 </section>
 {% endblock %}
