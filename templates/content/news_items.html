@@ -1,0 +1,9 @@
+<ul class="news">
+  {% for item in news %}
+  <li>
+    <time datetime="{{ item.published_at|date:'Y-m-d' }}">{{ item.published_at|date:"j E Y" }}</time>
+    <div><h3><a href="{{ item.get_absolute_url }}">{{ item }}</a></h3><p>{{ item.text|truncatewords:25 }}</p></div>
+  </li>
+  {% empty %}<li class="empty-note">Новостей пока нет.</li>
+  {% endfor %}
+</ul>

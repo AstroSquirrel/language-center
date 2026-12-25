@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Контакты</h1>
+<div class="columns">
+  <form class="form" method="post" novalidate>
+    <h2>Задать вопрос</h2>
+    {% csrf_token %}
+    {% for field in form %}
+      {% if field.name == "website" %}
+        <p class="trap" aria-hidden="true"><label>Не заполняйте это поле <input name="website" tabindex="-1" autocomplete="off"></label></p>
+      {% elif field.name == "consent" %}
+        <p class="check"><label>{{ field }} Согласен на <a href="{% url 'privacy' %}">обработку персональных данных</a></label></p>
+        {{ field.errors }}
+      {% else %}
+        <p>{{ field.label_tag }}{{ field }}</p>
+        {{ field.errors }}
+      {% endif %}
+    {% endfor %}
+    <p><button class="button">Отправить вопрос</button></p>
+  </form>
+  <dl class="summary">
+    <dt>Телефон</dt><dd>+7 (495) 000-00-00</dd>
+    <dt>Почта</dt><dd>courses@example.com</dd>
+    <dt>Приём слушателей</dt><dd>пн – пт, <span class="nowrap">10:00–19:00</span><br>сб, <span class="nowrap">10:00–15:00</span></dd>
+    <dt>Занятия</dt><dd>понедельник – суббота, по <a href="{% url 'schedule' %}">расписанию</a></dd>
+  </dl>
+</div>
+{% endblock %}
