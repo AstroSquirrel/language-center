@@ -179,9 +179,7 @@ class ScheduleView(PageMixin, TemplateView):
         form.is_valid()
         data = form.cleaned_data
 
-        lessons = Lesson.objects.select_related(
-            "group__course__language", "group__course__level", "group__teacher", "room"
-        )
+        lessons = self.get_lessons()
         if data.get("language"):
             lessons = lessons.filter(group__course__language=data["language"])
         if data.get("teacher"):
@@ -206,6 +204,12 @@ class ScheduleView(PageMixin, TemplateView):
             next_week=self.week_url(monday + timedelta(days=7)),
         )
         return context
+
+    def get_lessons(self):
+        """Все занятия. В личном кабинете метод переопределён."""
+        return Lesson.objects.select_related(
+            "group__course__language", "group__course__level", "group__teacher", "room"
+        )
 
     def week_url(self, monday):
         """Ссылка на другую неделю с сохранением выбранных отборов."""

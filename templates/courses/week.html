@@ -1,0 +1,27 @@
+<nav class="week" aria-label="Выбор недели">
+  <a href="{{ previous_week }}">Предыдущая неделя</a>
+  <strong>{{ monday|date:"j E" }} – {{ sunday|date:"j E Y" }}</strong>
+  <a href="{{ next_week }}">Следующая неделя</a>
+</nav>
+{% if days %}
+<div class="days">
+  {% for date, lessons in days %}
+  <section>
+    <h2>{{ date|date:"l" }}, <span class="nowrap">{{ date|date:"j E" }}</span></h2>
+    <ul>
+      {% for lesson in lessons %}
+      <li style="--cover: {{ lesson.group.course.language.color }}">
+        <span class="time">{{ lesson.start_time|date:"H:i" }}–{{ lesson.end_time|date:"H:i" }}</span>
+        <a href="{{ lesson.group.course.get_absolute_url }}">{{ lesson.group.course }}</a>
+        <span>{{ lesson.group.teacher }}</span>
+        <span>{{ lesson.room }}, группа {{ lesson.group }}</span>
+        {% if lesson.topic %}<span>Тема: {{ lesson.topic }}</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>
+{% else %}
+<p class="empty-note">На этой неделе занятий нет. Перейдите на другую неделю или <a href="{{ request.path }}">откройте ближайшую с занятиями</a>.</p>
+{% endif %}
