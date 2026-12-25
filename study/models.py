@@ -20,6 +20,7 @@ class Application(models.Model):
         IN_WORK = "in_work", "В работе"
         APPROVED = "approved", "Одобрена"
         REJECTED = "rejected", "Отклонена"
+        CANCELLED = "cancelled", "Отменена"
 
     client = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -62,6 +63,11 @@ class Application(models.Model):
 
     def __str__(self):
         return f"Заявка № {self.pk}"
+
+    @property
+    def can_be_cancelled(self):
+        """Слушатель может отменить заявку, пока её не начали рассматривать."""
+        return self.status == self.Status.NEW
 
 
 class Enrollment(models.Model):

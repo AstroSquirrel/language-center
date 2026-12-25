@@ -1,0 +1,21 @@
+{% extends "study/base.html" %}
+{% block page %}
+<p><a class="button" href="{% url 'apply' %}">Новая заявка</a></p>
+{% if applications %}
+<ul class="records">
+  {% for item in applications %}
+  <li>
+    <h2><span class="status {{ item.status }}">{{ item.get_status_display }}</span> <a href="{{ item.course.get_absolute_url }}">{{ item.course }}</a></h2>
+    <p class="facts">{{ item }} от {{ item.created_at|date:"j E Y, H:i" }}</p>
+    {% if item.comment %}<p>Пожелания: {{ item.comment }}</p>{% endif %}
+    {% if item.answer %}<p>Ответ менеджера: {{ item.answer }}</p>{% endif %}
+    {% if item.can_be_cancelled %}
+    <form method="post" action="{% url 'application_cancel' item.pk %}">{% csrf_token %}<button class="button light">Отменить заявку</button></form>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty-note">Заявок пока нет. Выберите курс, и менеджер подберёт группу.</p>
+{% endif %}
+{% endblock %}

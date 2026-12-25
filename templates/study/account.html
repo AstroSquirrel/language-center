@@ -1,0 +1,37 @@
+{% extends "study/base.html" %}
+{% load humanize %}
+{% block page %}
+{% if not enrollments and not applications %}
+  <p class="empty-note">Вы пока не учитесь на курсах. Выберите подходящий и отправьте заявку: менеджер ответит в разделе «Заявки».</p>
+  <p><a class="button" href="{% url 'courses' %}">Выбрать курс</a></p>
+{% endif %}
+{% if enrollments %}
+  <section>
+    <h2>Ближайшие занятия</h2>
+    {% if lessons %}
+    <div class="days"><ul>
+      {% for lesson in lessons %}
+      <li style="--cover: {{ lesson.group.course.language.color }}">
+        <span class="time">{{ lesson.date|date:"j E, l"|lower }}, {{ lesson.start_time|date:"H:i" }}–{{ lesson.end_time|date:"H:i" }}</span>
+        <a href="{{ lesson.group.course.get_absolute_url }}">{{ lesson.group.course }}</a>
+        <span>{{ lesson.group.teacher }}, {{ lesson.room }}</span>
+      </li>
+      {% endfor %}
+    </ul></div>
+    {% else %}<p class="empty-note">Занятий в расписании пока нет.</p>{% endif %}
+    <p><a href="{% url 'my_schedule' %}">Всё расписание</a></p>
+  </section>
+  <section>
+    <h2>Оплата</h2>
+    {% if debt > 0 %}<p>Осталось оплатить: <b>{{ debt|floatformat:0|intcomma }} ₽</b></p>{% else %}<p>Обучение оплачено полностью.</p>{% endif %}
+    <p><a href="{% url 'contracts' %}">Договоры и оплаты</a></p>
+  </section>
+{% endif %}
+{% if applications %}
+  <section>
+    <h2>Заявки на рассмотрении</h2>
+    <ul>{% for item in applications %}<li>{{ item.course }}: {{ item.get_status_display|lower }}, отправлена {{ item.created_at|date:"j E" }}</li>{% endfor %}</ul>
+    <p><a href="{% url 'applications' %}">Все заявки</a></p>
+  </section>
+{% endif %}
+{% endblock %}

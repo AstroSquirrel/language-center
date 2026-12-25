@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="account">
+  {% if user.is_client %}{% include "study/menu.html" %}{% endif %}
+  <div class="account-page">
+    <h1>{{ title }}</h1>
+    {% block page %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

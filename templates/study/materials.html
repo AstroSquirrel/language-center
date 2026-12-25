@@ -1,0 +1,18 @@
+{% extends "study/base.html" %}
+{% block page %}
+{% if materials %}
+{% regroup materials by course as courses %}
+{% for course in courses %}
+<section>
+  <h2 style="color: {{ course.grouper.language.color }}">{{ course.grouper }}</h2>
+  <ul class="files">
+    {% for item in course.list %}
+    <li><a href="{% url 'material' item.pk %}">{{ item }}</a> <span class="facts">{{ item.file.size|filesizeformat }}, добавлен {{ item.uploaded_at|date:"j E Y" }}</span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+{% else %}
+<p class="empty-note">Материалов пока нет. Они появятся, когда вы начнёте учиться и преподаватель добавит файлы.</p>
+{% endif %}
+{% endblock %}

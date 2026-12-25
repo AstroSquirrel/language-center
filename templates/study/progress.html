@@ -1,0 +1,28 @@
+{% extends "study/base.html" %}
+{% block page %}
+{% for item in enrollments %}
+<section>
+  <h2><span class="tag" style="--cover: {{ item.group.course.language.color }}">{{ item.group }}</span> {{ item.group.course }}</h2>
+  {% if item.total %}
+  <p>Посещено занятий: <b>{{ item.visited }} из {{ item.total }}</b>{% if item.average %}, средняя оценка: <b>{{ item.average|floatformat:1 }}</b>{% endif %}</p>
+  <div class="table-scroll">
+  <table class="marks">
+    <thead><tr><th>Дата</th><th>Тема</th><th>Посещение</th><th class="number">Оценка</th></tr></thead>
+    <tbody>
+      {% for mark in item.marks %}
+      <tr>
+        <td class="nowrap">{{ mark.lesson.date|date:"d.m.Y" }}</td>
+        <td>{{ mark.lesson.topic|default:"Практическое занятие" }}</td>
+        <td>{% if mark.is_present %}да{% else %}<span class="absent">пропуск</span>{% endif %}</td>
+        <td class="number">{{ mark.grade|default_if_none:"" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<p class="empty-note">Отметок пока нет. Они появятся после первого занятия.</p>{% endif %}
+</section>
+{% empty %}
+<p class="empty-note">Вы пока не зачислены в группу. Оценки появятся после начала занятий.</p>
+{% endfor %}
+{% endblock %}
