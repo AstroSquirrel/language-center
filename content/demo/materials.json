@@ -1,0 +1,48 @@
+[
+  {
+    "course": "english-b2",
+    "title": "Фразы для делового письма",
+    "lines": [
+      "Начало письма: I am writing to enquire about… – Я пишу, чтобы узнать о…",
+      "Просьба: I would be grateful if you could… – Буду благодарен, если вы…",
+      "Приложение: Please find attached… – Во вложении…",
+      "Завершение: I look forward to your reply. – Жду вашего ответа."
+    ]
+  },
+  {
+    "course": "english-b2",
+    "title": "Условные предложения: таблица и примеры",
+    "lines": [
+      "Нулевой тип: If you heat ice, it melts.",
+      "Первый тип: If it rains, we will stay at home.",
+      "Второй тип: If I had more time, I would learn German.",
+      "Третий тип: If she had called, I would have come."
+    ]
+  },
+  {
+    "course": "german-a2",
+    "title": "Глаголы в Perfekt",
+    "lines": [
+      "С haben: ich habe gemacht, ich habe gelesen, ich habe gekauft.",
+      "С sein: ich bin gegangen, ich bin gefahren, ich bin geblieben."
+    ]
+  },
+  {
+    "course": "french-b1",
+    "title": "Выражения с сослагательным наклонением",
+    "lines": [
+      "Il faut que… – Нужно, чтобы…",
+      "Je veux que… – Я хочу, чтобы…",
+      "Bien que… – Хотя…"
+    ]
+  },
+  {
+    "course": "chinese-a2",
+    "title": "Счётные слова",
+    "lines": [
+      "个 gè – универсальное счётное слово",
+      "本 běn – книги",
+      "张 zhāng – плоские предметы: билеты, столы"
+    ]
+  }
+]
