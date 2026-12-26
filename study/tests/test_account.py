@@ -150,7 +150,7 @@ class AccountTests(DemoDataTestCase):
 
     def test_material_access(self):
         own = Material.objects.filter(course__slug="english-b2").first()
-        other = Material.objects.get(course__slug="german-a2")
+        other = Material.objects.filter(course__slug="german-a2").first()
         response = self.client.get(reverse("material", args=[own.pk]))
         self.assertEqual(response.status_code, 200)
         self.assertIn("attachment", response["Content-Disposition"])

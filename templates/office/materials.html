@@ -1,0 +1,29 @@
+{% extends "study/base.html" %}
+{% block page %}
+<p><a class="button" href="{% url 'office_upload' %}">Загрузить файл</a></p>
+{% include "office/filter.html" %}
+{% if materials %}
+<table class="stack">
+  <thead><tr><th>Название</th><th>Курс</th><th>Размер</th><th>Загружен</th><th></th></tr></thead>
+  <tbody>
+    {% for item in materials %}
+    {% with size=item.size %}
+    <tr>
+      <td data-label="Название">{% if size %}<a href="{% url 'material' item.pk %}">{{ item }}</a>{% else %}{{ item }}{% endif %}</td>
+      <td data-label="Курс">{{ item.course }}</td>
+      <td data-label="Размер">{% if size %}{{ size|filesizeformat }}{% else %}<span class="absent">файла нет</span>{% endif %}</td>
+      <td data-label="Загружен">{{ item.uploaded_at|date:"d.m.Y" }}</td>
+      <td data-label="Действие">
+        <details class="remove">
+          <summary>Удалить</summary>
+          <form method="post">{% csrf_token %}<input type="hidden" name="material" value="{{ item.pk }}"><button class="button light">Да, удалить</button></form>
+        </details>
+      </td>
+    </tr>
+    {% endwith %}
+    {% endfor %}
+  </tbody>
+</table>
+{% include "pages.html" %}
+{% else %}<p class="empty-note">Таких материалов нет.</p>{% endif %}
+{% endblock %}

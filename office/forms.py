@@ -3,7 +3,8 @@
 from django import forms
 from django.utils import timezone
 
-from courses.models import Group, Language, Lesson
+from content.models import MATERIAL_TYPES, Material
+from courses.models import Course, Group, Language, Lesson
 from study.models import Application, Attendance, Enrollment, Payment
 
 
@@ -260,3 +261,32 @@ class QuestionFilterForm(forms.Form):
         choices=[("", "Без ответа"), ("done", "С ответом"), ("all", "Все")],
         required=False,
     )
+
+
+class MaterialFilterForm(forms.Form):
+    """Отбор учебных материалов."""
+
+    q = forms.CharField(label="Название", max_length=100, required=False)
+    course = forms.ModelChoiceField(
+        Course.objects.all(),
+        label="Курс",
+        required=False,
+        empty_label="Все курсы",
+    )
+
+
+class MaterialForm(forms.ModelForm):
+    """Загрузка файла с компьютера."""
+
+    class Meta:
+        model = Material
+        fields = ["course", "title", "file"]
+        help_texts = {
+            "file": f"Форматы: {', '.join(MATERIAL_TYPES)}. "
+            "Не больше 20 МБ.",
+        }
+        widgets = {
+            "file": forms.FileInput(
+                attrs={"accept": ",".join(f".{x}" for x in MATERIAL_TYPES)}
+            )
+        }

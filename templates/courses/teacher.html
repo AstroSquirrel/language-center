@@ -2,7 +2,10 @@
 {% block content %}
 <h1>{{ teacher }}</h1>
 <div class="columns">
-  <p>{{ teacher.about }}</p>
+  <div>
+    {% if teacher.photo %}<img class="portrait" src="{{ teacher.photo.url }}" alt="{{ teacher }}">{% endif %}
+    <p>{{ teacher.about }}</p>
+  </div>
   <dl class="summary">
     <dt>Языки</dt><dd>{% for language in teacher.languages.all %}<span class="tag" style="--cover: {{ language.color }}">{{ language }}</span> {% endfor %}</dd>
     <dt>Стаж, лет</dt><dd>{{ teacher.experience }}</dd>

@@ -32,6 +32,8 @@ urlpatterns = [
     path(
         "journal/<int:pk>/", views.LessonView.as_view(), name="office_lesson"
     ),
+    path("materials/", views.MaterialsView.as_view(), name="office_materials"),
+    path("materials/new/", views.UploadView.as_view(), name="office_upload"),
     path("clients/", views.ClientsView.as_view(), name="office_clients"),
     path(
         "clients/excel/",

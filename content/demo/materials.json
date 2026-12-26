@@ -44,5 +44,50 @@
       "本 běn – книги",
       "张 zhāng – плоские предметы: билеты, столы"
     ]
+  },
+  {
+    "course": "english-a1",
+    "title": "Алфавит и правила чтения",
+    "lines": [
+      "Гласные в открытом слоге: make, time, home.",
+      "Гласные в закрытом слоге: cat, sit, hot.",
+      "Сочетания sh, ch, th: ship, chair, three."
+    ]
+  },
+  {
+    "course": "english-a1",
+    "title": "Глагол to be",
+    "lines": [
+      "I am, you are, he is, she is, it is, we are, they are.",
+      "Вопрос: Are you a student?",
+      "Отрицание: I am not at home."
+    ]
+  },
+  {
+    "course": "german-a2",
+    "title": "Предлоги с дательным падежом",
+    "lines": [
+      "mit, nach, aus, zu, von, bei, seit.",
+      "Ich fahre mit dem Bus.",
+      "Sie wohnt bei den Eltern."
+    ]
+  },
+  {
+    "course": "french-b1",
+    "title": "Местоимения y и en",
+    "lines": [
+      "Tu vas à Paris ? – Oui, j'y vais.",
+      "Tu veux du café ? – Oui, j'en veux.",
+      "Место в предложении: перед глаголом."
+    ]
+  },
+  {
+    "course": "spanish-a1",
+    "title": "Приветствия и знакомство",
+    "lines": [
+      "Hola, ¿qué tal? – Привет, как дела?",
+      "Me llamo Ana. – Меня зовут Анна.",
+      "Mucho gusto. – Очень приятно."
+    ]
   }
 ]

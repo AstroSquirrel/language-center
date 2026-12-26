@@ -1,0 +1,8 @@
+{% extends "study/base.html" %}
+{% block page %}
+<form class="form" method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  {% include "form_fields.html" %}
+  <p><button class="button">Загрузить</button> <a href="{% url 'office_materials' %}">Отмена</a></p>
+</form>
+{% endblock %}

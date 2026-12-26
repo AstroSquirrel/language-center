@@ -9,8 +9,9 @@ from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404, redirect
 from django.utils import timezone
 from django.template.defaultfilters import floatformat
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
 from django.views.generic import (
+    CreateView,
     DetailView,
     ListView,
     TemplateView,
@@ -19,7 +20,7 @@ from django.views.generic import (
 )
 
 from config.pages import FormErrorMixin, PageMixin
-from content.models import Feedback
+from content.models import Feedback, Material
 from courses.models import Group, Lesson
 from study.models import Application, Enrollment, locked
 from users.access import RoleRequiredMixin
@@ -34,6 +35,8 @@ from .forms import (
     GroupFilterForm,
     JournalFilterForm,
     LessonForm,
+    MaterialFilterForm,
+    MaterialForm,
     PaymentForm,
     QuestionFilterForm,
     RejectForm,
@@ -402,6 +405,49 @@ class LessonView(OfficePage, FormErrorMixin, UpdateView):
         return response
 
 
+class MaterialsView(FilteredList):
+    """Учебные материалы, которые видят слушатели курсов."""
+
+    template_name = "office/materials.html"
+    title = "Учебные материалы"
+    context_object_name = "materials"
+    filter_form = MaterialFilterForm
+    queryset = Material.objects.select_related("course__language")
+
+    def apply_filters(self, items, data):
+        if data.get("q"):
+            items = items.filter(title__icontains=data["q"])
+        if data.get("course"):
+            items = items.filter(course=data["course"])
+        return items
+
+    def post(self, request):
+        """Удаляет материал вместе с файлом."""
+        pk = request.POST.get("material", "")
+        material = get_object_or_404(Material, pk=pk if pk.isdecimal() else 0)
+        material.delete()
+        messages.success(request, f"Материал «{material}» удалён.")
+        return redirect("office_materials")
+
+
+class UploadView(OfficePage, FormErrorMixin, CreateView):
+    """Загрузка нового материала."""
+
+    template_name = "office/upload.html"
+    title = "Загрузка материала"
+    parents = OfficePage.parents + [("Учебные материалы", "office_materials")]
+    form_class = MaterialForm
+    success_url = reverse_lazy("office_materials")
+    error_message = "Файл не загружен. Проверьте отмеченные поля."
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(
+            self.request, f"Материал «{self.object}» доступен слушателям."
+        )
+        return response
+
+
 class ClientsView(FilteredList):
     """Зарегистрированные слушатели."""
 
@@ -568,7 +614,8 @@ class QuestionsView(FilteredList):
         return items.filter(is_processed=state == "done")
 
     def post(self, request):
-        question = get_object_or_404(Feedback, pk=request.POST.get("question"))
+        pk = request.POST.get("question", "")
+        question = get_object_or_404(Feedback, pk=pk if pk.isdecimal() else 0)
         question.is_processed = request.POST.get("done") == "1"
         question.save(update_fields=["is_processed"])
         label = "закрыт" if question.is_processed else "снова открыт"

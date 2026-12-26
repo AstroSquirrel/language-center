@@ -267,3 +267,7 @@ small { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
 .journal .errorlist { margin: 6px 0 0; }
 .downloads { margin-top: 14px; }
 .downloads a + a { margin-left: 20px; }
+.remove { padding: 0; border: 0; }
+.remove summary { font-size: 16px; font-weight: 400; color: #a8322a; }
+.remove form { margin-top: 8px; }
+.portrait { float: left; width: 180px; height: 220px; margin: 0 24px 16px 0; object-fit: cover; }

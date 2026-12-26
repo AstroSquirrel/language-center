@@ -4,13 +4,14 @@ from datetime import date
 from io import BytesIO
 from unittest import mock
 
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from docx import Document
 from openpyxl import load_workbook
 
 from config.testing import DemoDataTestCase
-from content.models import Feedback
-from courses.models import Group, Lesson
+from content.models import Feedback, Material
+from courses.models import Course, Group, Lesson
 from study.models import Application, Attendance, Enrollment
 from users.models import User
 
@@ -19,6 +20,8 @@ PAGES = [
     "office_applications",
     "office_groups",
     "office_journal",
+    "office_materials",
+    "office_upload",
     "office_clients",
     "office_contracts",
     "office_questions",
@@ -319,3 +322,43 @@ class OfficeTests(DemoDataTestCase):
         ):
             with self.subTest(address=address):
                 self.assertEqual(self.client.get(address).status_code, 403)
+
+    def upload(self, name, content):
+        data = {
+            "course": Course.objects.get(slug="english-b2").pk,
+            "title": "Новый материал",
+            "file": SimpleUploadedFile(name, content),
+        }
+        return self.client.post(reverse("office_upload"), data)
+
+    def test_upload_and_delete_material(self):
+        page = self.upload("Правила чтения.pdf", b"%PDF-1.4 test")
+        self.assertRedirects(page, reverse("office_materials"))
+        item = Material.objects.get(title="Новый материал")
+        address = reverse("material", args=[item.pk])
+        for user in (self.manager, User.objects.get(username="client")):
+            self.client.force_login(user)
+            answer = self.client.get(address)
+            self.assertEqual(b"".join(answer.streaming_content)[:4], b"%PDF")
+        storage, name = item.file.storage, item.file.name
+        self.client.post(reverse("office_materials"), {"material": item.pk})
+        self.assertEqual(Material.objects.count(), 11)  # слушателю нельзя
+        self.client.force_login(self.manager)
+        self.client.post(reverse("office_materials"), {"material": item.pk})
+        self.assertFalse(Material.objects.filter(pk=item.pk).exists())
+        self.assertFalse(storage.exists(name))
+
+    def test_wrong_files_are_rejected(self):
+        count = Material.objects.count()
+        for name, content, message in (
+            ("virus.exe", b"MZ", "exe"),
+            ("virus.pdf", b"MZ program", "не соответствует содержимому"),
+            ("text.docx", b"plain text", "не соответствует содержимому"),
+            ("empty.pdf", b"", "пуст"),
+            ("big.pdf", b"%PDF" + bytes(20 * 1024 * 1024), "слишком большой"),
+        ):
+            with self.subTest(name=name):
+                page = self.upload(name, content)
+                self.assertContains(page, "Файл не загружен")
+                self.assertContains(page, message)
+        self.assertEqual(Material.objects.count(), count)

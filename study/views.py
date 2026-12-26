@@ -217,12 +217,15 @@ class MaterialListView(ClientPage, ListView):
 
 
 class MaterialView(RoleRequiredMixin, View):
-    """Скачивание материала. Файл получает только слушатель этого курса."""
+    """Скачивание материала: слушатель этого курса или менеджер."""
 
-    roles = [User.Role.CLIENT]
+    roles = [User.Role.CLIENT, User.Role.MANAGER]
 
     def get(self, request, pk):
-        material = get_object_or_404(client_materials(request.user), pk=pk)
+        materials = Material.objects.all()
+        if request.user.is_client:
+            materials = client_materials(request.user)
+        material = get_object_or_404(materials, pk=pk)
         if material.size is None:
             raise Http404("Файл не найден")
         extension = material.file.name.rsplit(".", 1)[-1]
