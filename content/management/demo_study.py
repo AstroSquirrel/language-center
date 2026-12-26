@@ -153,8 +153,6 @@ def make_user(username, last_name, first_name, patronymic, phone, role):
             "phone": phone,
             "email": f"{username}@example.com",
             "role": role,
-            "is_staff": role == User.Role.ADMIN,
-            "is_superuser": role == User.Role.ADMIN,
         },
     )
     if created:

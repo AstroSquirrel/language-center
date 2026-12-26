@@ -106,6 +106,7 @@ class Enrollment(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
         related_name="enrollments",
+        limit_choices_to={"role": "client"},
         verbose_name="слушатель",
     )
     group = models.ForeignKey(

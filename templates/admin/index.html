@@ -1,0 +1,8 @@
+{% extends "admin/index.html" %}
+{% block content %}
+<dl class="numbers">
+  {% for label, value in summary %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+</dl>
+<p><a href="{% url 'admin:statistics' %}">Статистика: договоры, оплаты, посещаемость</a></p>
+{{ block.super }}
+{% endblock %}

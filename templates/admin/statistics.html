@@ -1,0 +1,36 @@
+{% extends "admin/base_site.html" %}
+{% load humanize %}
+{% block breadcrumbs %}
+<div class="breadcrumbs"><a href="{% url 'admin:index' %}">Панель администратора</a> &rsaquo; Статистика</div>
+{% endblock %}
+{% block content %}
+<form class="period" method="get">
+  {% for field in form %}<p>{{ field.label_tag }}<br>{{ field }}{{ field.errors }}</p>{% endfor %}
+  <p><button class="button">Показать</button> <a href="{% url 'admin:statistics' %}">За всё время</a></p>
+</form>
+{{ form.non_field_errors }}
+<dl class="numbers">
+  <div><dt>Договоров</dt><dd>{{ contracts }}</dd></div>
+  <div><dt>На сумму</dt><dd>{{ contracts_sum|floatformat:"-2"|intcomma }} ₽</dd></div>
+  <div><dt>Получено оплат</dt><dd>{{ received|floatformat:"-2"|intcomma }} ₽</dd></div>
+  <div><dt>Посещаемость</dt><dd>{% if attendance.total %}{{ attendance.percent }}%{% else %}нет данных{% endif %}</dd></div>
+  <div><dt>Средняя оценка</dt><dd>{{ attendance.grade|floatformat:1|default:"нет данных" }}</dd></div>
+</dl>
+<h2>Оплаты по месяцам</h2>
+{% if months %}
+<table class="report">
+  <thead><tr><th>Месяц</th><th class="number">Платежей</th><th class="number">Сумма</th></tr></thead>
+  <tbody>{% for item in months %}<tr><td>{{ item.month|date:"F Y" }}</td><td class="number">{{ item.count }}</td><td class="number">{{ item.sum|floatformat:"-2"|intcomma }} ₽</td></tr>{% endfor %}</tbody>
+</table>
+{% else %}<p>За этот период оплат не было.</p>{% endif %}
+<h2>Языки</h2>
+<table class="report">
+  <thead><tr><th>Язык</th><th class="number">Договоров</th><th class="number">На сумму</th><th class="number">Получено</th></tr></thead>
+  <tbody>{% for item in languages %}<tr><td>{{ item }}</td><td class="number">{{ item.contracts }}</td><td class="number">{{ item.price|floatformat:"-2"|intcomma }} ₽</td><td class="number">{{ item.received|floatformat:"-2"|intcomma }} ₽</td></tr>{% endfor %}</tbody>
+</table>
+<h2>Заполнение групп сейчас</h2>
+<table class="report">
+  <thead><tr><th>Группа</th><th>Курс</th><th>Статус</th><th class="number">Занято мест</th><th class="number">Заполнение</th></tr></thead>
+  <tbody>{% for item in groups %}<tr><td>{{ item }}</td><td>{{ item.course }}</td><td>{{ item.get_status_display|lower }}</td><td class="number">{{ item.taken }} из {{ item.capacity }}</td><td class="number">{{ item.percent }}%</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

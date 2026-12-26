@@ -1,0 +1,29 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ title }} | Курсы иностранных языков{% endblock %}
+{% block extrastyle %}{{ block.super }}
+<style>
+  html[data-theme="light"], :root {
+    --primary: #17494d;
+    --secondary: #17494d;
+    --accent: #ffffff;
+    --link-fg: #17494d;
+    --link-hover-color: #0e3235;
+    --link-selected-fg: #17494d;
+    --breadcrumbs-bg: #2b6166;
+    --button-bg: #17494d;
+    --button-hover-bg: #0e3235;
+    --default-button-bg: #17494d;
+    --default-button-hover-bg: #0e3235;
+  }
+  .numbers { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 0 0 28px; }
+  .numbers dt { color: var(--body-quiet-color); }
+  .numbers dd { margin: 0; font-size: 30px; font-weight: 700; }
+  .period { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; margin-bottom: 24px; }
+  .period p { margin: 0; padding: 0; }
+  .report { width: 100%; margin-bottom: 30px; }
+  .report .number { text-align: right; }
+</style>
+{% endblock %}
+{% block branding %}<div id="site-name"><a href="{% url 'admin:index' %}">Курсы иностранных языков</a></div>
+{% if user.is_anonymous %}{% include "admin/color_theme_toggle.html" %}{% endif %}{% endblock %}
+{% block nav-global %}{% endblock %}

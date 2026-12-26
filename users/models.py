@@ -46,6 +46,11 @@ class User(AbstractUser):
     def __str__(self):
         return self.full_name or self.username
 
+    def save(self, *args, **kwargs):
+        """Вход в панель администратора зависит только от роли."""
+        self.is_staff = self.is_superuser = self.role == self.Role.ADMIN
+        super().save(*args, **kwargs)
+
     @property
     def full_name(self):
         """Фамилия, имя и отчество одной строкой."""
