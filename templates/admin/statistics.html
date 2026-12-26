@@ -9,7 +9,7 @@
 {% block content %}
 <form class="period" method="get">
   {% for field in form %}<p>{{ field.label_tag }}<br>{{ field }}{{ field.errors }}</p>{% endfor %}
-  <p><button class="button">Показать</button> <a href="{% url 'admin:statistics' %}">За всё время</a></p>
+  <p><button class="button">Показать</button> <button class="button" name="excel" value="1">Скачать в Excel</button> <a href="{% url 'admin:statistics' %}">За всё время</a></p>
 </form>
 {{ form.non_field_errors }}
 <dl class="numbers">

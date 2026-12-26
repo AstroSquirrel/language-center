@@ -48,11 +48,17 @@ class Panel(admin.AdminSite):
         """Договоры, оплаты и посещаемость за выбранный период."""
         from study.statistics import PeriodForm, report
 
-        form = PeriodForm(request.GET or None)
+        form = PeriodForm(request.GET)
         period = form.cleaned_data if form.is_valid() else {}
+        data = report(period.get("start"), period.get("end"))
+        if "excel" in request.GET and form.is_valid():
+            from office.documents import download
+            from office.tables import statistics_book
+
+            return download(statistics_book(data), "Статистика.xlsx")
         context = {
             **self.each_context(request),
-            **report(period.get("start"), period.get("end")),
+            **data,
             "form": form,
             "title": "Статистика",
         }

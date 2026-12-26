@@ -1,13 +1,17 @@
 """Проверки панели администратора."""
 
 from datetime import date
+from io import BytesIO
 
 from django.contrib import admin
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
+from openpyxl import load_workbook
+from PIL import Image
 
 from config.testing import DEMO_PASSWORD, DemoDataTestCase
 from content.models import News
-from courses.models import Course, Group, Lesson, Room
+from courses.models import Course, Group, Lesson, Room, Teacher
 from study.models import Enrollment, Payment
 from study.statistics import report
 
@@ -128,3 +132,31 @@ class PanelTests(DemoDataTestCase):
         query = {"start": "2026-12-31", "end": "2026-01-01"}
         page = self.client.get(address, query)
         self.assertContains(page, "Начало периода позже окончания")
+
+    def test_statistics_in_excel(self):
+        address = reverse("admin:statistics")
+        answer = self.client.get(address, {"excel": "1"})
+        content = BytesIO(b"".join(answer.streaming_content))
+        rows = dict(load_workbook(content)["Показатели"].values)
+        self.assertEqual(rows["Договоров"], Enrollment.objects.count())
+        self.client.force_login(User.objects.get(username="manager"))
+        answer = self.client.get(address, {"excel": "1"}, follow=True)
+        self.assertEqual(answer.status_code, 403)
+
+    def test_teacher_photo(self):
+        teacher = Teacher.objects.first()
+        address = reverse("admin:courses_teacher_change", args=[teacher.pk])
+        data = {
+            "full_name": teacher.full_name,
+            "languages": [x.pk for x in teacher.languages.all()],
+            "experience": teacher.experience,
+        }
+        wrong = SimpleUploadedFile("photo.jpg", b"not a picture")
+        page = self.client.post(address, data | {"photo": wrong})
+        self.assertEqual(page.status_code, 200)
+        picture = BytesIO()
+        Image.new("RGB", (30, 40)).save(picture, "PNG")
+        photo = SimpleUploadedFile("photo.png", picture.getvalue())
+        self.client.post(address, data | {"photo": photo})
+        page = self.client.get(teacher.get_absolute_url())
+        self.assertContains(page, 'class="portrait"')

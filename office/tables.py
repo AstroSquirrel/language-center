@@ -196,3 +196,61 @@ def journal_book(group, enrollments):
         formats={1: DAY},
     )
     return book
+
+
+def statistics_book(data):
+    """Статистика для администратора: те же данные, что на странице."""
+    book = new_book()
+    attendance = data["attendance"]
+    add_sheet(
+        book,
+        "Показатели",
+        ["Показатель", "Значение"],
+        [
+            ["Договоров", data["contracts"]],
+            ["Сумма договоров, ₽", data["contracts_sum"]],
+            ["Получено оплат, ₽", data["received"]],
+            ["Посещаемость, %", attendance.get("percent")],
+            ["Средняя оценка", attendance["grade"]],
+        ],
+        formats={2: "#,##0.##"},
+    )
+    add_sheet(
+        book,
+        "По месяцам",
+        ["Месяц", "Платежей", "Сумма, ₽"],
+        [
+            [item["month"], item["count"], item["sum"]]
+            for item in data["months"]
+        ],
+        formats={1: "MM.YYYY", 3: MONEY},
+        total=(2, 3),
+    )
+    add_sheet(
+        book,
+        "По языкам",
+        ["Язык", "Договоров", "На сумму, ₽", "Получено, ₽"],
+        [
+            [str(item), item.contracts, item.price, item.received]
+            for item in data["languages"]
+        ],
+        formats={3: MONEY, 4: MONEY},
+        total=(2, 3, 4),
+    )
+    add_sheet(
+        book,
+        "Группы",
+        ["Группа", "Курс", "Статус", "Занято", "Мест", "Заполнение, %"],
+        [
+            [
+                str(item),
+                str(item.course),
+                item.get_status_display(),
+                item.taken,
+                item.capacity,
+                item.percent,
+            ]
+            for item in data["groups"]
+        ],
+    )
+    return book
