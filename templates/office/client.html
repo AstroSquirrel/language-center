@@ -2,10 +2,10 @@
 {% load humanize %}
 {% block page %}
 <dl class="figures">
-  <div><dt>Телефон</dt><dd>{{ listener.phone|default:"не указан" }}</dd></div>
-  <div><dt>Почта</dt><dd>{% if listener.email %}<a href="mailto:{{ listener.email }}">{{ listener.email }}</a>{% else %}не указана{% endif %}</dd></div>
-  <div><dt>Дата рождения</dt><dd>{{ listener.birth_date|date:"d.m.Y"|default:"не указана" }}</dd></div>
-  <div><dt>Регистрация</dt><dd>{{ listener.date_joined|date:"d.m.Y" }}</dd></div>
+  <div><dt>Телефон</dt><dd>{{ client.phone|default:"не указан" }}</dd></div>
+  <div><dt>Почта</dt><dd>{% if client.email %}<a href="mailto:{{ client.email }}">{{ client.email }}</a>{% else %}не указана{% endif %}</dd></div>
+  <div><dt>Дата рождения</dt><dd>{{ client.birth_date|date:"d.m.Y"|default:"не указана" }}</dd></div>
+  <div><dt>Регистрация</dt><dd>{{ client.date_joined|date:"d.m.Y" }}</dd></div>
 </dl>
 <section>
   <h2>Договоры</h2>

@@ -122,8 +122,6 @@ class OfficeView(OfficePage, TemplateView):
 
 
 class ApplicationsView(FilteredList):
-    """Заявки слушателей."""
-
     template_name = "office/applications.html"
     title = "Заявки"
     context_object_name = "applications"
@@ -248,8 +246,6 @@ class ApplicationView(OfficePage, DetailView):
 
 
 class GroupsView(FilteredList):
-    """Учебные группы."""
-
     template_name = "office/groups.html"
     title = "Группы"
     context_object_name = "groups"
@@ -431,8 +427,6 @@ class MaterialsView(FilteredList):
 
 
 class UploadView(OfficePage, FormErrorMixin, CreateView):
-    """Загрузка нового материала."""
-
     template_name = "office/upload.html"
     title = "Загрузка материала"
     parents = OfficePage.parents + [("Учебные материалы", "office_materials")]
@@ -449,8 +443,6 @@ class UploadView(OfficePage, FormErrorMixin, CreateView):
 
 
 class ClientsView(FilteredList):
-    """Зарегистрированные слушатели."""
-
     template_name = "office/clients.html"
     title = "Слушатели"
     context_object_name = "clients"
@@ -488,7 +480,7 @@ class ClientView(OfficePage, DetailView):
     """Карточка слушателя: контакты, договоры и заявки."""
 
     template_name = "office/client.html"
-    context_object_name = "listener"  # имя client занято тестами Django
+    context_object_name = "client"
     parents = OfficePage.parents + [("Слушатели", "office_clients")]
     queryset = User.objects.filter(role=User.Role.CLIENT)
 
@@ -593,8 +585,6 @@ class ContractDocumentView(RoleRequiredMixin, View):
 
 
 class QuestionsView(FilteredList):
-    """Вопросы из формы обратной связи."""
-
     template_name = "office/questions.html"
     title = "Вопросы с сайта"
     context_object_name = "questions"
