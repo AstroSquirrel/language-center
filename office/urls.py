@@ -23,15 +23,30 @@ urlpatterns = [
         views.GroupDocumentView.as_view(),
         name="office_group_word",
     ),
+    path(
+        "groups/<int:pk>/excel/",
+        views.GroupExcelView.as_view(),
+        name="office_group_excel",
+    ),
     path("journal/", views.JournalView.as_view(), name="office_journal"),
     path(
         "journal/<int:pk>/", views.LessonView.as_view(), name="office_lesson"
     ),
     path("clients/", views.ClientsView.as_view(), name="office_clients"),
     path(
+        "clients/excel/",
+        views.ClientsExcelView.as_view(),
+        name="office_clients_excel",
+    ),
+    path(
         "clients/<int:pk>/", views.ClientView.as_view(), name="office_client"
     ),
     path("contracts/", views.ContractsView.as_view(), name="office_contracts"),
+    path(
+        "contracts/excel/",
+        views.ContractsExcelView.as_view(),
+        name="office_contracts_excel",
+    ),
     path(
         "contracts/<int:pk>/",
         views.ContractView.as_view(),

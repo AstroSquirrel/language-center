@@ -38,6 +38,7 @@ from .forms import (
     QuestionFilterForm,
     RejectForm,
 )
+from .tables import clients_book, contracts_book, journal_book
 
 
 class OfficePage(RoleRequiredMixin, PageMixin):
@@ -331,6 +332,17 @@ class GroupDocumentView(RoleRequiredMixin, View):
         return download(document, f"Ведомость {group}.docx")
 
 
+class GroupExcelView(RoleRequiredMixin, View):
+    """Журнал группы в Excel: все отметки и темы занятий."""
+
+    roles = [User.Role.MANAGER]
+
+    def get(self, request, pk):
+        group = get_object_or_404(Group, pk=pk)
+        members = group_members(group).prefetch_related("attendance")
+        return download(journal_book(group, members), f"Журнал {group}.xlsx")
+
+
 class JournalView(FilteredList):
     """Занятия, которые уже прошли или идут сегодня."""
 
@@ -419,6 +431,13 @@ class ClientsView(FilteredList):
         return items
 
 
+class ClientsExcelView(ClientsView):
+    """Найденные слушатели в Excel. Отборы те же, что на странице."""
+
+    def get(self, request):
+        return download(clients_book(self.get_queryset()), "Слушатели.xlsx")
+
+
 class ClientView(OfficePage, DetailView):
     """Карточка слушателя: контакты, договоры и заявки."""
 
@@ -472,6 +491,14 @@ class ContractsView(FilteredList):
             total_received=Sum("received"), total_rest=Sum("rest")
         )
         return super().get_context_data(totals=totals, **kwargs)
+
+
+class ContractsExcelView(ContractsView):
+    """Найденные договоры и оплаты в Excel."""
+
+    def get(self, request):
+        book = contracts_book(self.get_queryset())
+        return download(book, "Договоры и оплаты.xlsx")
 
 
 class ContractView(OfficePage, DetailView):
