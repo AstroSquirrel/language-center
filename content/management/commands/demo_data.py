@@ -18,11 +18,11 @@ from courses.models import (
     Course,
     Group,
     Language,
-    Lesson,
     Level,
     Room,
     Teacher,
 )
+from courses.schedule import make_lessons
 
 ROOMS = {
     "201": 12,
@@ -72,18 +72,6 @@ GROUPS = [
     ("ZH-A2-1", "chinese-a2", "Савельева", 8, AUTUMN, "active",
      (MON, FRI), EVENING, "302"),
 ]  # fmt: skip
-
-LESSON_LENGTH = timedelta(minutes=90)  # два академических часа
-NEW_YEAR = (date(2026, 12, 31), date(2027, 1, 10))
-HOLIDAYS = {
-    date(2026, 11, 4),
-    date(2027, 2, 23),
-    date(2027, 3, 8),
-    date(2027, 5, 1),
-    date(2027, 5, 3),
-    date(2027, 5, 10),
-    date(2027, 6, 12),
-}
 
 
 class Command(BaseCommand):
@@ -152,25 +140,6 @@ class Command(BaseCommand):
                 "status": status,
             },
         )
-        if group.lessons.exists():
-            return
-        room = Room.objects.get(number=room)
-        end = (datetime.combine(start, begin) + LESSON_LENGTH).time()
-        day, left = start, group.course.hours // 2
-        while left:
-            if day.weekday() in days and not self.is_day_off(day):
-                lesson = Lesson(
-                    group=group,
-                    room=room,
-                    date=day,
-                    start_time=begin,
-                    end_time=end,
-                )
-                lesson.full_clean()  # та же проверка накладок, что и на сайте
-                lesson.save()
-                left -= 1
-            day += timedelta(days=1)
-
-    @staticmethod
-    def is_day_off(day):
-        return day in HOLIDAYS or NEW_YEAR[0] <= day <= NEW_YEAR[1]
+        if not group.lessons.exists():
+            room = Room.objects.get(number=room)
+            make_lessons(group, days, begin, room)

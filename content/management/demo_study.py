@@ -15,7 +15,7 @@ from django.core.files.base import ContentFile
 from django.utils import timezone
 from docx import Document
 
-from content.models import Material
+from content.models import Feedback, Material
 from courses.models import Course, Group
 from study.models import Application, Attendance, Enrollment, Payment
 from users.models import User
@@ -140,6 +140,7 @@ def load(stdout):
     make_enrollments(clients)
     make_applications(clients, staff["manager"])
     make_materials()
+    make_questions()
 
 
 def make_user(username, last_name, first_name, patronymic, phone, role):
@@ -296,6 +297,7 @@ def make_applications(clients, manager):
             comment=comment,
             answer=answer,
             manager=None if state == status.NEW else manager,
+            enrollment=client.enrollments.filter(group__course=course).first(),
         )
         # Дату создания Django ставит сам, поэтому меняем её отдельно
         moment = timezone.make_aware(datetime.combine(day, time(11, 20)))
@@ -321,3 +323,14 @@ def make_materials():
         material.file.save(
             f"{course.slug}-{number}.docx", ContentFile(buffer.getvalue())
         )
+
+
+def make_questions():
+    """Вопросы посетителей. Добавляются, только если их ещё нет."""
+    if Feedback.objects.exists():
+        return
+    for item in read("questions"):
+        day = date.fromisoformat(item.pop("date"))
+        question = Feedback.objects.create(**item)
+        moment = timezone.make_aware(datetime.combine(day, time(15, 40)))
+        Feedback.objects.filter(pk=question.pk).update(created_at=moment)
