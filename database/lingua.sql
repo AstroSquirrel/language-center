@@ -510,7 +510,8 @@ CREATE TABLE public.study_application (
     updated_at timestamp with time zone NOT NULL,
     client_id bigint NOT NULL,
     course_id bigint NOT NULL,
-    manager_id bigint
+    manager_id bigint,
+    enrollment_id bigint
 );
 
 
@@ -801,17 +802,20 @@ INSERT INTO public.auth_permission VALUES (80, 'Can view новость', 20, 'v
 -- Data for Name: content_feedback; Type: TABLE DATA; Schema: public; Owner: -
 --
 
+INSERT INTO public.content_feedback VALUES (1, 'Елена', 'elena@example.com', 'Здравствуйте! Можно ли записать на английский дочь, ей 15 лет? Нужны ли какие-то документы?', '2026-12-24 12:40:00+00', false);
+INSERT INTO public.content_feedback VALUES (2, 'Сергей Павлов', 'pavlov@example.com', 'Планируете ли вы открыть курс итальянского языка?', '2026-12-22 12:40:00+00', false);
+INSERT INTO public.content_feedback VALUES (3, 'Оксана', 'oksana@example.com', 'Я учила немецкий в школе. Подскажите, начинать с A1 или сразу с A2?', '2026-12-15 12:40:00+00', true);
 
 
 --
 -- Data for Name: content_material; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.content_material VALUES (1, 'Фразы для делового письма', 'materials/2026/12/english-b2-1.docx', '2026-12-25 15:33:24.091784+00', 4);
-INSERT INTO public.content_material VALUES (2, 'Условные предложения: таблица и примеры', 'materials/2026/12/english-b2-2.docx', '2026-12-25 15:33:24.109638+00', 4);
-INSERT INTO public.content_material VALUES (3, 'Глаголы в Perfekt', 'materials/2026/12/german-a2-3.docx', '2026-12-25 15:33:24.123082+00', 7);
-INSERT INTO public.content_material VALUES (4, 'Выражения с сослагательным наклонением', 'materials/2026/12/french-b1-4.docx', '2026-12-25 15:33:24.138116+00', 11);
-INSERT INTO public.content_material VALUES (5, 'Счётные слова', 'materials/2026/12/chinese-a2-5.docx', '2026-12-25 15:33:24.153207+00', 15);
+INSERT INTO public.content_material VALUES (1, 'Фразы для делового письма', 'materials/2026/12/english-b2-1.docx', '2026-12-26 05:47:14.389462+00', 4);
+INSERT INTO public.content_material VALUES (2, 'Условные предложения: таблица и примеры', 'materials/2026/12/english-b2-2.docx', '2026-12-26 05:47:14.411094+00', 4);
+INSERT INTO public.content_material VALUES (3, 'Глаголы в Perfekt', 'materials/2026/12/german-a2-3.docx', '2026-12-26 05:47:14.431245+00', 7);
+INSERT INTO public.content_material VALUES (4, 'Выражения с сослагательным наклонением', 'materials/2026/12/french-b1-4.docx', '2026-12-26 05:47:14.451232+00', 11);
+INSERT INTO public.content_material VALUES (5, 'Счётные слова', 'materials/2026/12/chinese-a2-5.docx', '2026-12-26 05:47:14.471871+00', 15);
 
 
 --
@@ -917,13 +921,13 @@ INSERT INTO public.courses_lesson VALUES (26, '2027-04-19', '17:30:00', '19:00:0
 INSERT INTO public.courses_lesson VALUES (27, '2027-04-21', '17:30:00', '19:00:00', '', 1, 1);
 INSERT INTO public.courses_lesson VALUES (28, '2027-04-26', '17:30:00', '19:00:00', '', 1, 1);
 INSERT INTO public.courses_lesson VALUES (29, '2027-04-28', '17:30:00', '19:00:00', '', 1, 1);
-INSERT INTO public.courses_lesson VALUES (30, '2027-05-05', '17:30:00', '19:00:00', '', 1, 1);
-INSERT INTO public.courses_lesson VALUES (31, '2027-05-12', '17:30:00', '19:00:00', '', 1, 1);
-INSERT INTO public.courses_lesson VALUES (32, '2027-05-17', '17:30:00', '19:00:00', '', 1, 1);
-INSERT INTO public.courses_lesson VALUES (33, '2027-05-19', '17:30:00', '19:00:00', '', 1, 1);
-INSERT INTO public.courses_lesson VALUES (34, '2027-05-24', '17:30:00', '19:00:00', '', 1, 1);
-INSERT INTO public.courses_lesson VALUES (35, '2027-05-26', '17:30:00', '19:00:00', '', 1, 1);
-INSERT INTO public.courses_lesson VALUES (36, '2027-05-31', '17:30:00', '19:00:00', '', 1, 1);
+INSERT INTO public.courses_lesson VALUES (30, '2027-05-03', '17:30:00', '19:00:00', '', 1, 1);
+INSERT INTO public.courses_lesson VALUES (31, '2027-05-05', '17:30:00', '19:00:00', '', 1, 1);
+INSERT INTO public.courses_lesson VALUES (32, '2027-05-10', '17:30:00', '19:00:00', '', 1, 1);
+INSERT INTO public.courses_lesson VALUES (33, '2027-05-12', '17:30:00', '19:00:00', '', 1, 1);
+INSERT INTO public.courses_lesson VALUES (34, '2027-05-17', '17:30:00', '19:00:00', '', 1, 1);
+INSERT INTO public.courses_lesson VALUES (35, '2027-05-19', '17:30:00', '19:00:00', '', 1, 1);
+INSERT INTO public.courses_lesson VALUES (36, '2027-05-24', '17:30:00', '19:00:00', '', 1, 1);
 INSERT INTO public.courses_lesson VALUES (37, '2027-01-19', '19:15:00', '20:45:00', '', 2, 2);
 INSERT INTO public.courses_lesson VALUES (38, '2027-01-21', '19:15:00', '20:45:00', '', 2, 2);
 INSERT INTO public.courses_lesson VALUES (39, '2027-01-26', '19:15:00', '20:45:00', '', 2, 2);
@@ -989,13 +993,13 @@ INSERT INTO public.courses_lesson VALUES (98, '2027-04-19', '19:15:00', '20:45:0
 INSERT INTO public.courses_lesson VALUES (99, '2027-04-21', '19:15:00', '20:45:00', '', 3, 3);
 INSERT INTO public.courses_lesson VALUES (100, '2027-04-26', '19:15:00', '20:45:00', '', 3, 3);
 INSERT INTO public.courses_lesson VALUES (101, '2027-04-28', '19:15:00', '20:45:00', '', 3, 3);
-INSERT INTO public.courses_lesson VALUES (102, '2027-05-05', '19:15:00', '20:45:00', '', 3, 3);
-INSERT INTO public.courses_lesson VALUES (103, '2027-05-12', '19:15:00', '20:45:00', '', 3, 3);
-INSERT INTO public.courses_lesson VALUES (104, '2027-05-17', '19:15:00', '20:45:00', '', 3, 3);
-INSERT INTO public.courses_lesson VALUES (105, '2027-05-19', '19:15:00', '20:45:00', '', 3, 3);
-INSERT INTO public.courses_lesson VALUES (106, '2027-05-24', '19:15:00', '20:45:00', '', 3, 3);
-INSERT INTO public.courses_lesson VALUES (107, '2027-05-26', '19:15:00', '20:45:00', '', 3, 3);
-INSERT INTO public.courses_lesson VALUES (108, '2027-05-31', '19:15:00', '20:45:00', '', 3, 3);
+INSERT INTO public.courses_lesson VALUES (102, '2027-05-03', '19:15:00', '20:45:00', '', 3, 3);
+INSERT INTO public.courses_lesson VALUES (103, '2027-05-05', '19:15:00', '20:45:00', '', 3, 3);
+INSERT INTO public.courses_lesson VALUES (104, '2027-05-10', '19:15:00', '20:45:00', '', 3, 3);
+INSERT INTO public.courses_lesson VALUES (105, '2027-05-12', '19:15:00', '20:45:00', '', 3, 3);
+INSERT INTO public.courses_lesson VALUES (106, '2027-05-17', '19:15:00', '20:45:00', '', 3, 3);
+INSERT INTO public.courses_lesson VALUES (107, '2027-05-19', '19:15:00', '20:45:00', '', 3, 3);
+INSERT INTO public.courses_lesson VALUES (108, '2027-05-24', '19:15:00', '20:45:00', '', 3, 3);
 INSERT INTO public.courses_lesson VALUES (109, '2027-01-19', '17:30:00', '19:00:00', '', 4, 4);
 INSERT INTO public.courses_lesson VALUES (110, '2027-01-21', '17:30:00', '19:00:00', '', 4, 4);
 INSERT INTO public.courses_lesson VALUES (111, '2027-01-26', '17:30:00', '19:00:00', '', 4, 4);
@@ -1126,25 +1130,13 @@ INSERT INTO public.courses_lesson VALUES (259, '2027-04-19', '19:15:00', '20:45:
 INSERT INTO public.courses_lesson VALUES (260, '2027-04-21', '19:15:00', '20:45:00', '', 7, 8);
 INSERT INTO public.courses_lesson VALUES (261, '2027-04-26', '19:15:00', '20:45:00', '', 7, 8);
 INSERT INTO public.courses_lesson VALUES (262, '2027-04-28', '19:15:00', '20:45:00', '', 7, 8);
-INSERT INTO public.courses_lesson VALUES (263, '2027-05-05', '19:15:00', '20:45:00', '', 7, 8);
-INSERT INTO public.courses_lesson VALUES (264, '2027-05-12', '19:15:00', '20:45:00', '', 7, 8);
-INSERT INTO public.courses_lesson VALUES (265, '2027-05-17', '19:15:00', '20:45:00', '', 7, 8);
-INSERT INTO public.courses_lesson VALUES (266, '2027-05-19', '19:15:00', '20:45:00', '', 7, 8);
-INSERT INTO public.courses_lesson VALUES (267, '2027-05-24', '19:15:00', '20:45:00', '', 7, 8);
-INSERT INTO public.courses_lesson VALUES (268, '2027-05-26', '19:15:00', '20:45:00', '', 7, 8);
-INSERT INTO public.courses_lesson VALUES (269, '2027-05-31', '19:15:00', '20:45:00', '', 7, 8);
-INSERT INTO public.courses_lesson VALUES (282, '2026-11-20', '19:15:00', '20:45:00', '', 8, 2);
-INSERT INTO public.courses_lesson VALUES (283, '2026-11-25', '19:15:00', '20:45:00', '', 8, 2);
-INSERT INTO public.courses_lesson VALUES (284, '2026-11-27', '19:15:00', '20:45:00', '', 8, 2);
-INSERT INTO public.courses_lesson VALUES (285, '2026-12-02', '19:15:00', '20:45:00', '', 8, 2);
-INSERT INTO public.courses_lesson VALUES (286, '2026-12-04', '19:15:00', '20:45:00', '', 8, 2);
-INSERT INTO public.courses_lesson VALUES (287, '2026-12-09', '19:15:00', '20:45:00', '', 8, 2);
-INSERT INTO public.courses_lesson VALUES (288, '2026-12-11', '19:15:00', '20:45:00', '', 8, 2);
-INSERT INTO public.courses_lesson VALUES (289, '2026-12-16', '19:15:00', '20:45:00', '', 8, 2);
-INSERT INTO public.courses_lesson VALUES (290, '2026-12-18', '19:15:00', '20:45:00', '', 8, 2);
-INSERT INTO public.courses_lesson VALUES (291, '2026-12-23', '19:15:00', '20:45:00', '', 8, 2);
-INSERT INTO public.courses_lesson VALUES (292, '2026-12-25', '19:15:00', '20:45:00', '', 8, 2);
-INSERT INTO public.courses_lesson VALUES (293, '2026-12-30', '19:15:00', '20:45:00', '', 8, 2);
+INSERT INTO public.courses_lesson VALUES (263, '2027-05-03', '19:15:00', '20:45:00', '', 7, 8);
+INSERT INTO public.courses_lesson VALUES (264, '2027-05-05', '19:15:00', '20:45:00', '', 7, 8);
+INSERT INTO public.courses_lesson VALUES (265, '2027-05-10', '19:15:00', '20:45:00', '', 7, 8);
+INSERT INTO public.courses_lesson VALUES (266, '2027-05-12', '19:15:00', '20:45:00', '', 7, 8);
+INSERT INTO public.courses_lesson VALUES (267, '2027-05-17', '19:15:00', '20:45:00', '', 7, 8);
+INSERT INTO public.courses_lesson VALUES (268, '2027-05-19', '19:15:00', '20:45:00', '', 7, 8);
+INSERT INTO public.courses_lesson VALUES (269, '2027-05-24', '19:15:00', '20:45:00', '', 7, 8);
 INSERT INTO public.courses_lesson VALUES (294, '2027-01-13', '19:15:00', '20:45:00', '', 8, 2);
 INSERT INTO public.courses_lesson VALUES (295, '2027-01-15', '19:15:00', '20:45:00', '', 8, 2);
 INSERT INTO public.courses_lesson VALUES (296, '2027-01-20', '19:15:00', '20:45:00', '', 8, 2);
@@ -1193,30 +1185,6 @@ INSERT INTO public.courses_lesson VALUES (338, '2027-05-12', '17:30:00', '19:00:
 INSERT INTO public.courses_lesson VALUES (339, '2027-05-14', '17:30:00', '19:00:00', '', 9, 3);
 INSERT INTO public.courses_lesson VALUES (340, '2027-05-19', '17:30:00', '19:00:00', '', 9, 3);
 INSERT INTO public.courses_lesson VALUES (341, '2027-05-21', '17:30:00', '19:00:00', '', 9, 3);
-INSERT INTO public.courses_lesson VALUES (342, '2026-10-06', '17:30:00', '19:00:00', '', 10, 7);
-INSERT INTO public.courses_lesson VALUES (343, '2026-10-08', '17:30:00', '19:00:00', '', 10, 7);
-INSERT INTO public.courses_lesson VALUES (344, '2026-10-13', '17:30:00', '19:00:00', '', 10, 7);
-INSERT INTO public.courses_lesson VALUES (345, '2026-10-15', '17:30:00', '19:00:00', '', 10, 7);
-INSERT INTO public.courses_lesson VALUES (346, '2026-10-20', '17:30:00', '19:00:00', '', 10, 7);
-INSERT INTO public.courses_lesson VALUES (347, '2026-10-22', '17:30:00', '19:00:00', '', 10, 7);
-INSERT INTO public.courses_lesson VALUES (348, '2026-10-27', '17:30:00', '19:00:00', '', 10, 7);
-INSERT INTO public.courses_lesson VALUES (349, '2026-10-29', '17:30:00', '19:00:00', '', 10, 7);
-INSERT INTO public.courses_lesson VALUES (350, '2026-11-03', '17:30:00', '19:00:00', '', 10, 7);
-INSERT INTO public.courses_lesson VALUES (351, '2026-11-05', '17:30:00', '19:00:00', '', 10, 7);
-INSERT INTO public.courses_lesson VALUES (352, '2026-11-10', '17:30:00', '19:00:00', '', 10, 7);
-INSERT INTO public.courses_lesson VALUES (353, '2026-11-12', '17:30:00', '19:00:00', '', 10, 7);
-INSERT INTO public.courses_lesson VALUES (354, '2026-11-17', '17:30:00', '19:00:00', '', 10, 7);
-INSERT INTO public.courses_lesson VALUES (355, '2026-11-19', '17:30:00', '19:00:00', '', 10, 7);
-INSERT INTO public.courses_lesson VALUES (356, '2026-11-24', '17:30:00', '19:00:00', '', 10, 7);
-INSERT INTO public.courses_lesson VALUES (357, '2026-11-26', '17:30:00', '19:00:00', '', 10, 7);
-INSERT INTO public.courses_lesson VALUES (358, '2026-12-01', '17:30:00', '19:00:00', '', 10, 7);
-INSERT INTO public.courses_lesson VALUES (359, '2026-12-03', '17:30:00', '19:00:00', '', 10, 7);
-INSERT INTO public.courses_lesson VALUES (360, '2026-12-08', '17:30:00', '19:00:00', '', 10, 7);
-INSERT INTO public.courses_lesson VALUES (361, '2026-12-10', '17:30:00', '19:00:00', '', 10, 7);
-INSERT INTO public.courses_lesson VALUES (362, '2026-12-15', '17:30:00', '19:00:00', '', 10, 7);
-INSERT INTO public.courses_lesson VALUES (363, '2026-12-17', '17:30:00', '19:00:00', '', 10, 7);
-INSERT INTO public.courses_lesson VALUES (364, '2026-12-22', '17:30:00', '19:00:00', '', 10, 7);
-INSERT INTO public.courses_lesson VALUES (365, '2026-12-24', '17:30:00', '19:00:00', '', 10, 7);
 INSERT INTO public.courses_lesson VALUES (366, '2026-12-29', '17:30:00', '19:00:00', '', 10, 7);
 INSERT INTO public.courses_lesson VALUES (367, '2027-01-12', '17:30:00', '19:00:00', '', 10, 7);
 INSERT INTO public.courses_lesson VALUES (368, '2027-01-14', '17:30:00', '19:00:00', '', 10, 7);
@@ -1337,30 +1305,6 @@ INSERT INTO public.courses_lesson VALUES (482, '2027-05-27', '19:15:00', '20:45:
 INSERT INTO public.courses_lesson VALUES (483, '2027-06-01', '19:15:00', '20:45:00', '', 13, 7);
 INSERT INTO public.courses_lesson VALUES (484, '2027-06-03', '19:15:00', '20:45:00', '', 13, 7);
 INSERT INTO public.courses_lesson VALUES (485, '2027-06-08', '19:15:00', '20:45:00', '', 13, 7);
-INSERT INTO public.courses_lesson VALUES (486, '2026-10-05', '17:30:00', '19:00:00', '', 14, 6);
-INSERT INTO public.courses_lesson VALUES (487, '2026-10-09', '17:30:00', '19:00:00', '', 14, 6);
-INSERT INTO public.courses_lesson VALUES (488, '2026-10-12', '17:30:00', '19:00:00', '', 14, 6);
-INSERT INTO public.courses_lesson VALUES (489, '2026-10-16', '17:30:00', '19:00:00', '', 14, 6);
-INSERT INTO public.courses_lesson VALUES (490, '2026-10-19', '17:30:00', '19:00:00', '', 14, 6);
-INSERT INTO public.courses_lesson VALUES (491, '2026-10-23', '17:30:00', '19:00:00', '', 14, 6);
-INSERT INTO public.courses_lesson VALUES (492, '2026-10-26', '17:30:00', '19:00:00', '', 14, 6);
-INSERT INTO public.courses_lesson VALUES (493, '2026-10-30', '17:30:00', '19:00:00', '', 14, 6);
-INSERT INTO public.courses_lesson VALUES (494, '2026-11-02', '17:30:00', '19:00:00', '', 14, 6);
-INSERT INTO public.courses_lesson VALUES (495, '2026-11-06', '17:30:00', '19:00:00', '', 14, 6);
-INSERT INTO public.courses_lesson VALUES (496, '2026-11-09', '17:30:00', '19:00:00', '', 14, 6);
-INSERT INTO public.courses_lesson VALUES (497, '2026-11-13', '17:30:00', '19:00:00', '', 14, 6);
-INSERT INTO public.courses_lesson VALUES (498, '2026-11-16', '17:30:00', '19:00:00', '', 14, 6);
-INSERT INTO public.courses_lesson VALUES (499, '2026-11-20', '17:30:00', '19:00:00', '', 14, 6);
-INSERT INTO public.courses_lesson VALUES (500, '2026-11-23', '17:30:00', '19:00:00', '', 14, 6);
-INSERT INTO public.courses_lesson VALUES (501, '2026-11-27', '17:30:00', '19:00:00', '', 14, 6);
-INSERT INTO public.courses_lesson VALUES (502, '2026-11-30', '17:30:00', '19:00:00', '', 14, 6);
-INSERT INTO public.courses_lesson VALUES (503, '2026-12-04', '17:30:00', '19:00:00', '', 14, 6);
-INSERT INTO public.courses_lesson VALUES (504, '2026-12-07', '17:30:00', '19:00:00', '', 14, 6);
-INSERT INTO public.courses_lesson VALUES (505, '2026-12-11', '17:30:00', '19:00:00', '', 14, 6);
-INSERT INTO public.courses_lesson VALUES (506, '2026-12-14', '17:30:00', '19:00:00', '', 14, 6);
-INSERT INTO public.courses_lesson VALUES (507, '2026-12-18', '17:30:00', '19:00:00', '', 14, 6);
-INSERT INTO public.courses_lesson VALUES (508, '2026-12-21', '17:30:00', '19:00:00', '', 14, 6);
-INSERT INTO public.courses_lesson VALUES (509, '2026-12-25', '17:30:00', '19:00:00', '', 14, 6);
 INSERT INTO public.courses_lesson VALUES (510, '2026-12-28', '17:30:00', '19:00:00', '', 14, 6);
 INSERT INTO public.courses_lesson VALUES (511, '2027-01-11', '17:30:00', '19:00:00', '', 14, 6);
 INSERT INTO public.courses_lesson VALUES (512, '2027-01-15', '17:30:00', '19:00:00', '', 14, 6);
@@ -1413,6 +1357,66 @@ INSERT INTO public.courses_lesson VALUES (278, '2026-11-06', '19:15:00', '20:45:
 INSERT INTO public.courses_lesson VALUES (279, '2026-11-11', '19:15:00', '20:45:00', 'Письмо другу', 8, 2);
 INSERT INTO public.courses_lesson VALUES (280, '2026-11-13', '19:15:00', '20:45:00', 'Степени сравнения', 8, 2);
 INSERT INTO public.courses_lesson VALUES (281, '2026-11-18', '19:15:00', '20:45:00', 'Праздники и подарки', 8, 2);
+INSERT INTO public.courses_lesson VALUES (282, '2026-11-20', '19:15:00', '20:45:00', 'Порядок слов с weil и dass', 8, 2);
+INSERT INTO public.courses_lesson VALUES (283, '2026-11-25', '19:15:00', '20:45:00', 'Рассказ о путешествии', 8, 2);
+INSERT INTO public.courses_lesson VALUES (284, '2026-11-27', '19:15:00', '20:45:00', 'Одежда и покупки', 8, 2);
+INSERT INTO public.courses_lesson VALUES (285, '2026-12-02', '19:15:00', '20:45:00', 'Возвратные глаголы', 8, 2);
+INSERT INTO public.courses_lesson VALUES (286, '2026-12-04', '19:15:00', '20:45:00', 'Чтение: объявления о работе', 8, 2);
+INSERT INTO public.courses_lesson VALUES (287, '2026-12-09', '19:15:00', '20:45:00', 'Проверочная работа', 8, 2);
+INSERT INTO public.courses_lesson VALUES (288, '2026-12-11', '19:15:00', '20:45:00', 'Учёба и профессия', 8, 2);
+INSERT INTO public.courses_lesson VALUES (289, '2026-12-16', '19:15:00', '20:45:00', 'Рассказ по картинкам', 8, 2);
+INSERT INTO public.courses_lesson VALUES (290, '2026-12-18', '19:15:00', '20:45:00', 'Аудирование: прогноз погоды', 8, 2);
+INSERT INTO public.courses_lesson VALUES (291, '2026-12-23', '19:15:00', '20:45:00', 'Повторение падежей', 8, 2);
+INSERT INTO public.courses_lesson VALUES (292, '2026-12-25', '19:15:00', '20:45:00', 'Планы на праздники', 8, 2);
+INSERT INTO public.courses_lesson VALUES (293, '2026-12-30', '19:15:00', '20:45:00', 'Итоги полугодия', 8, 2);
+INSERT INTO public.courses_lesson VALUES (342, '2026-10-06', '17:30:00', '19:00:00', 'Знакомство и повторение A2', 10, 7);
+INSERT INTO public.courses_lesson VALUES (343, '2026-10-08', '17:30:00', '19:00:00', 'Прошедшие времена в рассказе', 10, 7);
+INSERT INTO public.courses_lesson VALUES (344, '2026-10-13', '17:30:00', '19:00:00', 'Обсуждение: привычки', 10, 7);
+INSERT INTO public.courses_lesson VALUES (345, '2026-10-15', '17:30:00', '19:00:00', 'Местоимения y и en', 10, 7);
+INSERT INTO public.courses_lesson VALUES (346, '2026-10-20', '17:30:00', '19:00:00', 'Чтение: заметка о городе', 10, 7);
+INSERT INTO public.courses_lesson VALUES (347, '2026-10-22', '17:30:00', '19:00:00', 'Условное наклонение', 10, 7);
+INSERT INTO public.courses_lesson VALUES (348, '2026-10-27', '17:30:00', '19:00:00', 'Проверочная работа', 10, 7);
+INSERT INTO public.courses_lesson VALUES (349, '2026-10-29', '17:30:00', '19:00:00', 'Аудирование: интервью', 10, 7);
+INSERT INTO public.courses_lesson VALUES (350, '2026-11-03', '17:30:00', '19:00:00', 'Сослагательное наклонение: начало', 10, 7);
+INSERT INTO public.courses_lesson VALUES (351, '2026-11-05', '17:30:00', '19:00:00', 'Выражаем просьбы и пожелания', 10, 7);
+INSERT INTO public.courses_lesson VALUES (352, '2026-11-10', '17:30:00', '19:00:00', 'Письмо в учреждение', 10, 7);
+INSERT INTO public.courses_lesson VALUES (353, '2026-11-12', '17:30:00', '19:00:00', 'Обсуждение фильма', 10, 7);
+INSERT INTO public.courses_lesson VALUES (354, '2026-11-17', '17:30:00', '19:00:00', 'Сослагательное наклонение: практика', 10, 7);
+INSERT INTO public.courses_lesson VALUES (355, '2026-11-19', '17:30:00', '19:00:00', 'Косвенная речь', 10, 7);
+INSERT INTO public.courses_lesson VALUES (356, '2026-11-24', '17:30:00', '19:00:00', 'Чтение: отрывок рассказа', 10, 7);
+INSERT INTO public.courses_lesson VALUES (357, '2026-11-26', '17:30:00', '19:00:00', 'Проверочная работа', 10, 7);
+INSERT INTO public.courses_lesson VALUES (358, '2026-12-01', '17:30:00', '19:00:00', 'Лексика: здоровье', 10, 7);
+INSERT INTO public.courses_lesson VALUES (359, '2026-12-03', '17:30:00', '19:00:00', 'Сравнения и описания', 10, 7);
+INSERT INTO public.courses_lesson VALUES (360, '2026-12-08', '17:30:00', '19:00:00', 'Спор: за и против', 10, 7);
+INSERT INTO public.courses_lesson VALUES (361, '2026-12-10', '17:30:00', '19:00:00', 'Сочинение', 10, 7);
+INSERT INTO public.courses_lesson VALUES (362, '2026-12-15', '17:30:00', '19:00:00', 'Аудирование: новости', 10, 7);
+INSERT INTO public.courses_lesson VALUES (363, '2026-12-17', '17:30:00', '19:00:00', 'Повторение грамматики', 10, 7);
+INSERT INTO public.courses_lesson VALUES (364, '2026-12-22', '17:30:00', '19:00:00', 'Новогодние традиции', 10, 7);
+INSERT INTO public.courses_lesson VALUES (365, '2026-12-24', '17:30:00', '19:00:00', 'Итоги полугодия', 10, 7);
+INSERT INTO public.courses_lesson VALUES (486, '2026-10-05', '17:30:00', '19:00:00', 'Повторение тонов и пиньиня', 14, 6);
+INSERT INTO public.courses_lesson VALUES (487, '2026-10-09', '17:30:00', '19:00:00', 'Семья и профессии', 14, 6);
+INSERT INTO public.courses_lesson VALUES (488, '2026-10-12', '17:30:00', '19:00:00', 'Счётные слова', 14, 6);
+INSERT INTO public.courses_lesson VALUES (489, '2026-10-16', '17:30:00', '19:00:00', 'Время и распорядок дня', 14, 6);
+INSERT INTO public.courses_lesson VALUES (490, '2026-10-19', '17:30:00', '19:00:00', 'Иероглифы: ключи', 14, 6);
+INSERT INTO public.courses_lesson VALUES (491, '2026-10-23', '17:30:00', '19:00:00', 'Еда и заказ в кафе', 14, 6);
+INSERT INTO public.courses_lesson VALUES (492, '2026-10-26', '17:30:00', '19:00:00', 'Частица 了', 14, 6);
+INSERT INTO public.courses_lesson VALUES (493, '2026-10-30', '17:30:00', '19:00:00', 'Проверочная работа', 14, 6);
+INSERT INTO public.courses_lesson VALUES (494, '2026-11-02', '17:30:00', '19:00:00', 'Город и направления', 14, 6);
+INSERT INTO public.courses_lesson VALUES (495, '2026-11-06', '17:30:00', '19:00:00', 'Погода и времена года', 14, 6);
+INSERT INTO public.courses_lesson VALUES (496, '2026-11-09', '17:30:00', '19:00:00', 'Покупки и цены', 14, 6);
+INSERT INTO public.courses_lesson VALUES (497, '2026-11-13', '17:30:00', '19:00:00', 'Сравнение с 比', 14, 6);
+INSERT INTO public.courses_lesson VALUES (498, '2026-11-16', '17:30:00', '19:00:00', 'Транспорт', 14, 6);
+INSERT INTO public.courses_lesson VALUES (499, '2026-11-20', '17:30:00', '19:00:00', 'Чтение короткого текста', 14, 6);
+INSERT INTO public.courses_lesson VALUES (500, '2026-11-23', '17:30:00', '19:00:00', 'Проверочная работа', 14, 6);
+INSERT INTO public.courses_lesson VALUES (501, '2026-11-27', '17:30:00', '19:00:00', 'Телефонный разговор', 14, 6);
+INSERT INTO public.courses_lesson VALUES (502, '2026-11-30', '17:30:00', '19:00:00', 'Хобби и спорт', 14, 6);
+INSERT INTO public.courses_lesson VALUES (503, '2026-12-04', '17:30:00', '19:00:00', 'Планы на неделю', 14, 6);
+INSERT INTO public.courses_lesson VALUES (504, '2026-12-07', '17:30:00', '19:00:00', 'Здоровье', 14, 6);
+INSERT INTO public.courses_lesson VALUES (505, '2026-12-11', '17:30:00', '19:00:00', 'Диалоги в парах', 14, 6);
+INSERT INTO public.courses_lesson VALUES (506, '2026-12-14', '17:30:00', '19:00:00', 'Повторение иероглифов', 14, 6);
+INSERT INTO public.courses_lesson VALUES (507, '2026-12-18', '17:30:00', '19:00:00', 'Проверочная работа', 14, 6);
+INSERT INTO public.courses_lesson VALUES (508, '2026-12-21', '17:30:00', '19:00:00', 'Китайские праздники', 14, 6);
+INSERT INTO public.courses_lesson VALUES (509, '2026-12-25', '17:30:00', '19:00:00', 'Итоги полугодия', 14, 6);
 
 
 --
@@ -1513,45 +1517,47 @@ INSERT INTO public.django_content_type VALUES (20, 'content', 'news');
 -- Data for Name: django_migrations; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.django_migrations VALUES (1, 'contenttypes', '0001_initial', '2026-12-25 15:33:19.997354+00');
-INSERT INTO public.django_migrations VALUES (2, 'contenttypes', '0002_remove_content_type_name', '2026-12-25 15:33:20.000365+00');
-INSERT INTO public.django_migrations VALUES (3, 'auth', '0001_initial', '2026-12-25 15:33:20.012668+00');
-INSERT INTO public.django_migrations VALUES (4, 'auth', '0002_alter_permission_name_max_length', '2026-12-25 15:33:20.014743+00');
-INSERT INTO public.django_migrations VALUES (5, 'auth', '0003_alter_user_email_max_length', '2026-12-25 15:33:20.017051+00');
-INSERT INTO public.django_migrations VALUES (6, 'auth', '0004_alter_user_username_opts', '2026-12-25 15:33:20.01925+00');
-INSERT INTO public.django_migrations VALUES (7, 'auth', '0005_alter_user_last_login_null', '2026-12-25 15:33:20.021341+00');
-INSERT INTO public.django_migrations VALUES (8, 'auth', '0006_require_contenttypes_0002', '2026-12-25 15:33:20.021845+00');
-INSERT INTO public.django_migrations VALUES (9, 'auth', '0007_alter_validators_add_error_messages', '2026-12-25 15:33:20.0243+00');
-INSERT INTO public.django_migrations VALUES (10, 'auth', '0008_alter_user_username_max_length', '2026-12-25 15:33:20.02645+00');
-INSERT INTO public.django_migrations VALUES (11, 'auth', '0009_alter_user_last_name_max_length', '2026-12-25 15:33:20.028594+00');
-INSERT INTO public.django_migrations VALUES (12, 'auth', '0010_alter_group_name_max_length', '2026-12-25 15:33:20.03122+00');
-INSERT INTO public.django_migrations VALUES (13, 'auth', '0011_update_proxy_permissions', '2026-12-25 15:33:20.033641+00');
-INSERT INTO public.django_migrations VALUES (14, 'auth', '0012_alter_user_first_name_max_length', '2026-12-25 15:33:20.035793+00');
-INSERT INTO public.django_migrations VALUES (15, 'users', '0001_initial', '2026-12-25 15:33:20.048837+00');
-INSERT INTO public.django_migrations VALUES (16, 'admin', '0001_initial', '2026-12-25 15:33:20.056025+00');
-INSERT INTO public.django_migrations VALUES (17, 'admin', '0002_logentry_remove_auto_add', '2026-12-25 15:33:20.059427+00');
-INSERT INTO public.django_migrations VALUES (18, 'admin', '0003_logentry_add_action_flag_choices', '2026-12-25 15:33:20.062678+00');
-INSERT INTO public.django_migrations VALUES (19, 'courses', '0001_initial', '2026-12-25 15:33:20.094587+00');
-INSERT INTO public.django_migrations VALUES (20, 'content', '0001_initial', '2026-12-25 15:33:20.112699+00');
-INSERT INTO public.django_migrations VALUES (21, 'courses', '0002_language_color_level_description', '2026-12-25 15:33:20.117631+00');
-INSERT INTO public.django_migrations VALUES (22, 'sessions', '0001_initial', '2026-12-25 15:33:20.121244+00');
-INSERT INTO public.django_migrations VALUES (23, 'study', '0001_initial', '2026-12-25 15:33:20.175733+00');
-INSERT INTO public.django_migrations VALUES (24, 'study', '0002_application_cancelled', '2026-12-25 15:33:20.182046+00');
-INSERT INTO public.django_migrations VALUES (25, 'users', '0002_unique_email', '2026-12-25 15:33:20.192336+00');
+INSERT INTO public.django_migrations VALUES (1, 'contenttypes', '0001_initial', '2026-12-26 05:47:08.710885+00');
+INSERT INTO public.django_migrations VALUES (2, 'contenttypes', '0002_remove_content_type_name', '2026-12-26 05:47:08.714924+00');
+INSERT INTO public.django_migrations VALUES (3, 'auth', '0001_initial', '2026-12-26 05:47:08.732692+00');
+INSERT INTO public.django_migrations VALUES (4, 'auth', '0002_alter_permission_name_max_length', '2026-12-26 05:47:08.736031+00');
+INSERT INTO public.django_migrations VALUES (5, 'auth', '0003_alter_user_email_max_length', '2026-12-26 05:47:08.739204+00');
+INSERT INTO public.django_migrations VALUES (6, 'auth', '0004_alter_user_username_opts', '2026-12-26 05:47:08.742703+00');
+INSERT INTO public.django_migrations VALUES (7, 'auth', '0005_alter_user_last_login_null', '2026-12-26 05:47:08.745842+00');
+INSERT INTO public.django_migrations VALUES (8, 'auth', '0006_require_contenttypes_0002', '2026-12-26 05:47:08.746746+00');
+INSERT INTO public.django_migrations VALUES (9, 'auth', '0007_alter_validators_add_error_messages', '2026-12-26 05:47:08.749447+00');
+INSERT INTO public.django_migrations VALUES (10, 'auth', '0008_alter_user_username_max_length', '2026-12-26 05:47:08.752597+00');
+INSERT INTO public.django_migrations VALUES (11, 'auth', '0009_alter_user_last_name_max_length', '2026-12-26 05:47:08.755616+00');
+INSERT INTO public.django_migrations VALUES (12, 'auth', '0010_alter_group_name_max_length', '2026-12-26 05:47:08.759314+00');
+INSERT INTO public.django_migrations VALUES (13, 'auth', '0011_update_proxy_permissions', '2026-12-26 05:47:08.762595+00');
+INSERT INTO public.django_migrations VALUES (14, 'auth', '0012_alter_user_first_name_max_length', '2026-12-26 05:47:08.765667+00');
+INSERT INTO public.django_migrations VALUES (15, 'users', '0001_initial', '2026-12-26 05:47:08.782554+00');
+INSERT INTO public.django_migrations VALUES (16, 'admin', '0001_initial', '2026-12-26 05:47:08.792464+00');
+INSERT INTO public.django_migrations VALUES (17, 'admin', '0002_logentry_remove_auto_add', '2026-12-26 05:47:08.796955+00');
+INSERT INTO public.django_migrations VALUES (18, 'admin', '0003_logentry_add_action_flag_choices', '2026-12-26 05:47:08.801294+00');
+INSERT INTO public.django_migrations VALUES (19, 'courses', '0001_initial', '2026-12-26 05:47:08.851936+00');
+INSERT INTO public.django_migrations VALUES (20, 'content', '0001_initial', '2026-12-26 05:47:08.872112+00');
+INSERT INTO public.django_migrations VALUES (21, 'courses', '0002_language_color_level_description', '2026-12-26 05:47:08.879047+00');
+INSERT INTO public.django_migrations VALUES (22, 'sessions', '0001_initial', '2026-12-26 05:47:08.884158+00');
+INSERT INTO public.django_migrations VALUES (23, 'study', '0001_initial', '2026-12-26 05:47:08.960555+00');
+INSERT INTO public.django_migrations VALUES (24, 'study', '0002_application_cancelled', '2026-12-26 05:47:08.969436+00');
+INSERT INTO public.django_migrations VALUES (25, 'study', '0003_application_enrollment', '2026-12-26 05:47:08.983506+00');
+INSERT INTO public.django_migrations VALUES (26, 'study', '0004_enrollment_client_role', '2026-12-26 05:47:08.994373+00');
+INSERT INTO public.django_migrations VALUES (27, 'users', '0002_unique_email', '2026-12-26 05:47:09.013898+00');
 
 
 --
 -- Data for Name: study_application; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.study_application VALUES (1, 'Удобно вечером после 17:00.', 'approved', 'Зачислили вас в группу EN-B2-1, занятия по пн и ср.', '2026-09-18 08:20:00+00', '2026-12-25 15:33:24.058818+00', 1, 4, 13);
-INSERT INTO public.study_application VALUES (2, 'Могу заниматься только утром.', 'rejected', 'Утренней группы китайского не будет. Есть вечерняя.', '2026-12-09 08:20:00+00', '2026-12-25 15:33:24.06102+00', 1, 14, 13);
-INSERT INTO public.study_application VALUES (3, 'Удобно по субботам.', 'new', '', '2026-12-23 08:20:00+00', '2026-12-25 15:33:24.062575+00', 1, 12, NULL);
-INSERT INTO public.study_application VALUES (4, '', 'new', '', '2026-12-24 08:20:00+00', '2026-12-25 15:33:24.064126+00', 4, 6, NULL);
-INSERT INTO public.study_application VALUES (5, 'Учила испанский два года назад.', 'in_work', '', '2026-12-22 08:20:00+00', '2026-12-25 15:33:24.065494+00', 11, 13, 13);
-INSERT INTO public.study_application VALUES (6, 'Подойдёт любая вечерняя группа.', 'new', '', '2026-12-24 08:20:00+00', '2026-12-25 15:33:24.066843+00', 10, 3, NULL);
-INSERT INTO public.study_application VALUES (7, '', 'in_work', '', '2026-12-21 08:20:00+00', '2026-12-25 15:33:24.068235+00', 7, 10, 13);
-INSERT INTO public.study_application VALUES (8, '', 'approved', 'Вы зачислены в группу ES-A1-2.', '2026-12-19 08:20:00+00', '2026-12-25 15:33:24.069582+00', 2, 12, 13);
+INSERT INTO public.study_application VALUES (1, 'Удобно вечером после 17:00.', 'approved', 'Зачислили вас в группу EN-B2-1, занятия по пн и ср.', '2026-09-18 08:20:00+00', '2026-12-26 05:47:14.33923+00', 1, 4, 13, 1);
+INSERT INTO public.study_application VALUES (2, 'Могу заниматься только утром.', 'rejected', 'Утренней группы китайского не будет. Есть вечерняя.', '2026-12-09 08:20:00+00', '2026-12-26 05:47:14.343069+00', 1, 14, 13, NULL);
+INSERT INTO public.study_application VALUES (3, 'Удобно по субботам.', 'new', '', '2026-12-23 08:20:00+00', '2026-12-26 05:47:14.346912+00', 1, 12, NULL, NULL);
+INSERT INTO public.study_application VALUES (4, '', 'new', '', '2026-12-24 08:20:00+00', '2026-12-26 05:47:14.351072+00', 4, 6, NULL, NULL);
+INSERT INTO public.study_application VALUES (5, 'Учила испанский два года назад.', 'in_work', '', '2026-12-22 08:20:00+00', '2026-12-26 05:47:14.355335+00', 11, 13, 13, NULL);
+INSERT INTO public.study_application VALUES (6, 'Подойдёт любая вечерняя группа.', 'new', '', '2026-12-24 08:20:00+00', '2026-12-26 05:47:14.35851+00', 10, 3, NULL, NULL);
+INSERT INTO public.study_application VALUES (7, '', 'in_work', '', '2026-12-21 08:20:00+00', '2026-12-26 05:47:14.361597+00', 7, 10, 13, NULL);
+INSERT INTO public.study_application VALUES (8, '', 'approved', 'Вы зачислены в группу ES-A1-2.', '2026-12-19 08:20:00+00', '2026-12-26 05:47:14.365112+00', 2, 12, 13, 21);
 
 
 --
@@ -1741,236 +1747,243 @@ INSERT INTO public.study_attendance VALUES (180, true, 5, 288, 8);
 INSERT INTO public.study_attendance VALUES (181, true, 5, 289, 8);
 INSERT INTO public.study_attendance VALUES (182, true, 4, 290, 8);
 INSERT INTO public.study_attendance VALUES (183, true, 4, 291, 8);
-INSERT INTO public.study_attendance VALUES (184, true, 4, 270, 9);
-INSERT INTO public.study_attendance VALUES (185, true, 4, 271, 9);
-INSERT INTO public.study_attendance VALUES (186, true, NULL, 272, 9);
-INSERT INTO public.study_attendance VALUES (187, true, 5, 273, 9);
-INSERT INTO public.study_attendance VALUES (188, true, NULL, 274, 9);
-INSERT INTO public.study_attendance VALUES (189, true, NULL, 275, 9);
-INSERT INTO public.study_attendance VALUES (190, true, 5, 276, 9);
-INSERT INTO public.study_attendance VALUES (191, false, NULL, 277, 9);
-INSERT INTO public.study_attendance VALUES (192, false, NULL, 278, 9);
-INSERT INTO public.study_attendance VALUES (193, true, 4, 279, 9);
-INSERT INTO public.study_attendance VALUES (194, false, NULL, 280, 9);
-INSERT INTO public.study_attendance VALUES (195, true, NULL, 281, 9);
-INSERT INTO public.study_attendance VALUES (196, true, NULL, 282, 9);
-INSERT INTO public.study_attendance VALUES (197, true, 4, 283, 9);
-INSERT INTO public.study_attendance VALUES (198, true, NULL, 284, 9);
-INSERT INTO public.study_attendance VALUES (199, true, NULL, 285, 9);
-INSERT INTO public.study_attendance VALUES (200, true, NULL, 286, 9);
-INSERT INTO public.study_attendance VALUES (201, true, 4, 287, 9);
-INSERT INTO public.study_attendance VALUES (202, true, 4, 288, 9);
-INSERT INTO public.study_attendance VALUES (203, false, NULL, 289, 9);
-INSERT INTO public.study_attendance VALUES (204, true, 5, 290, 9);
-INSERT INTO public.study_attendance VALUES (205, false, NULL, 291, 9);
-INSERT INTO public.study_attendance VALUES (206, true, 4, 270, 10);
-INSERT INTO public.study_attendance VALUES (207, true, NULL, 271, 10);
-INSERT INTO public.study_attendance VALUES (208, true, 5, 272, 10);
-INSERT INTO public.study_attendance VALUES (209, true, 5, 273, 10);
-INSERT INTO public.study_attendance VALUES (210, true, NULL, 274, 10);
-INSERT INTO public.study_attendance VALUES (211, true, 3, 275, 10);
-INSERT INTO public.study_attendance VALUES (212, true, 3, 276, 10);
-INSERT INTO public.study_attendance VALUES (213, true, NULL, 277, 10);
-INSERT INTO public.study_attendance VALUES (214, true, 5, 278, 10);
-INSERT INTO public.study_attendance VALUES (215, true, 4, 279, 10);
-INSERT INTO public.study_attendance VALUES (216, true, 4, 280, 10);
-INSERT INTO public.study_attendance VALUES (217, true, NULL, 281, 10);
-INSERT INTO public.study_attendance VALUES (218, true, 3, 282, 10);
-INSERT INTO public.study_attendance VALUES (219, true, NULL, 283, 10);
-INSERT INTO public.study_attendance VALUES (220, true, 5, 284, 10);
-INSERT INTO public.study_attendance VALUES (221, true, 4, 285, 10);
-INSERT INTO public.study_attendance VALUES (222, true, 4, 286, 10);
-INSERT INTO public.study_attendance VALUES (223, true, 4, 287, 10);
-INSERT INTO public.study_attendance VALUES (224, true, NULL, 288, 10);
-INSERT INTO public.study_attendance VALUES (225, true, 5, 289, 10);
-INSERT INTO public.study_attendance VALUES (226, true, 4, 290, 10);
-INSERT INTO public.study_attendance VALUES (227, true, 3, 291, 10);
-INSERT INTO public.study_attendance VALUES (228, true, 5, 270, 11);
-INSERT INTO public.study_attendance VALUES (229, true, 4, 271, 11);
-INSERT INTO public.study_attendance VALUES (230, false, NULL, 272, 11);
-INSERT INTO public.study_attendance VALUES (231, true, 5, 273, 11);
-INSERT INTO public.study_attendance VALUES (232, true, 4, 274, 11);
-INSERT INTO public.study_attendance VALUES (233, true, 5, 275, 11);
-INSERT INTO public.study_attendance VALUES (234, true, NULL, 276, 11);
-INSERT INTO public.study_attendance VALUES (235, true, NULL, 277, 11);
-INSERT INTO public.study_attendance VALUES (236, true, 5, 278, 11);
-INSERT INTO public.study_attendance VALUES (237, true, 4, 279, 11);
-INSERT INTO public.study_attendance VALUES (238, true, NULL, 280, 11);
-INSERT INTO public.study_attendance VALUES (239, true, NULL, 281, 11);
-INSERT INTO public.study_attendance VALUES (240, true, NULL, 282, 11);
-INSERT INTO public.study_attendance VALUES (241, true, 4, 283, 11);
-INSERT INTO public.study_attendance VALUES (242, true, 5, 284, 11);
-INSERT INTO public.study_attendance VALUES (243, true, 5, 285, 11);
-INSERT INTO public.study_attendance VALUES (244, true, NULL, 286, 11);
-INSERT INTO public.study_attendance VALUES (245, true, NULL, 287, 11);
-INSERT INTO public.study_attendance VALUES (246, true, NULL, 288, 11);
-INSERT INTO public.study_attendance VALUES (247, true, 5, 289, 11);
-INSERT INTO public.study_attendance VALUES (248, true, 5, 290, 11);
-INSERT INTO public.study_attendance VALUES (249, true, 5, 291, 11);
-INSERT INTO public.study_attendance VALUES (250, true, 4, 270, 12);
-INSERT INTO public.study_attendance VALUES (251, true, 4, 271, 12);
-INSERT INTO public.study_attendance VALUES (252, true, NULL, 272, 12);
-INSERT INTO public.study_attendance VALUES (253, true, NULL, 273, 12);
-INSERT INTO public.study_attendance VALUES (254, true, NULL, 274, 12);
-INSERT INTO public.study_attendance VALUES (255, true, 5, 275, 12);
-INSERT INTO public.study_attendance VALUES (256, true, NULL, 276, 12);
-INSERT INTO public.study_attendance VALUES (257, true, NULL, 277, 12);
-INSERT INTO public.study_attendance VALUES (258, true, NULL, 278, 12);
-INSERT INTO public.study_attendance VALUES (259, true, NULL, 279, 12);
-INSERT INTO public.study_attendance VALUES (260, true, NULL, 280, 12);
-INSERT INTO public.study_attendance VALUES (261, true, NULL, 281, 12);
-INSERT INTO public.study_attendance VALUES (262, true, 5, 282, 12);
-INSERT INTO public.study_attendance VALUES (263, true, 3, 283, 12);
-INSERT INTO public.study_attendance VALUES (264, true, NULL, 284, 12);
-INSERT INTO public.study_attendance VALUES (265, true, NULL, 285, 12);
-INSERT INTO public.study_attendance VALUES (266, true, 3, 286, 12);
-INSERT INTO public.study_attendance VALUES (267, true, NULL, 287, 12);
-INSERT INTO public.study_attendance VALUES (268, true, 5, 288, 12);
-INSERT INTO public.study_attendance VALUES (269, true, 4, 289, 12);
-INSERT INTO public.study_attendance VALUES (270, true, NULL, 290, 12);
-INSERT INTO public.study_attendance VALUES (271, true, 4, 291, 12);
-INSERT INTO public.study_attendance VALUES (272, true, NULL, 342, 13);
-INSERT INTO public.study_attendance VALUES (273, true, 3, 343, 13);
-INSERT INTO public.study_attendance VALUES (274, false, NULL, 344, 13);
-INSERT INTO public.study_attendance VALUES (275, true, 4, 345, 13);
-INSERT INTO public.study_attendance VALUES (276, true, 4, 346, 13);
-INSERT INTO public.study_attendance VALUES (277, true, NULL, 347, 13);
-INSERT INTO public.study_attendance VALUES (278, true, 4, 348, 13);
-INSERT INTO public.study_attendance VALUES (279, true, 5, 349, 13);
-INSERT INTO public.study_attendance VALUES (280, true, 5, 350, 13);
-INSERT INTO public.study_attendance VALUES (281, true, NULL, 351, 13);
-INSERT INTO public.study_attendance VALUES (282, true, 4, 352, 13);
-INSERT INTO public.study_attendance VALUES (283, true, NULL, 353, 13);
-INSERT INTO public.study_attendance VALUES (284, true, 5, 354, 13);
-INSERT INTO public.study_attendance VALUES (285, true, 3, 355, 13);
-INSERT INTO public.study_attendance VALUES (286, true, 5, 356, 13);
-INSERT INTO public.study_attendance VALUES (287, true, 5, 357, 13);
-INSERT INTO public.study_attendance VALUES (288, true, NULL, 358, 13);
-INSERT INTO public.study_attendance VALUES (289, true, NULL, 359, 13);
-INSERT INTO public.study_attendance VALUES (290, true, 5, 360, 13);
-INSERT INTO public.study_attendance VALUES (291, true, 5, 361, 13);
-INSERT INTO public.study_attendance VALUES (292, true, 5, 362, 13);
-INSERT INTO public.study_attendance VALUES (293, true, 5, 363, 13);
-INSERT INTO public.study_attendance VALUES (294, true, 3, 364, 13);
-INSERT INTO public.study_attendance VALUES (295, true, NULL, 365, 13);
-INSERT INTO public.study_attendance VALUES (296, true, 5, 342, 14);
-INSERT INTO public.study_attendance VALUES (297, true, 5, 343, 14);
-INSERT INTO public.study_attendance VALUES (298, true, 4, 344, 14);
-INSERT INTO public.study_attendance VALUES (299, true, 5, 345, 14);
-INSERT INTO public.study_attendance VALUES (300, true, 4, 346, 14);
-INSERT INTO public.study_attendance VALUES (301, true, 4, 347, 14);
-INSERT INTO public.study_attendance VALUES (302, true, 5, 348, 14);
-INSERT INTO public.study_attendance VALUES (303, true, NULL, 349, 14);
-INSERT INTO public.study_attendance VALUES (304, true, 4, 350, 14);
-INSERT INTO public.study_attendance VALUES (305, true, NULL, 351, 14);
-INSERT INTO public.study_attendance VALUES (306, true, 4, 352, 14);
-INSERT INTO public.study_attendance VALUES (307, true, 5, 353, 14);
-INSERT INTO public.study_attendance VALUES (308, true, 3, 354, 14);
-INSERT INTO public.study_attendance VALUES (309, true, NULL, 355, 14);
-INSERT INTO public.study_attendance VALUES (310, false, NULL, 356, 14);
-INSERT INTO public.study_attendance VALUES (311, false, NULL, 357, 14);
-INSERT INTO public.study_attendance VALUES (312, true, 4, 358, 14);
-INSERT INTO public.study_attendance VALUES (313, true, NULL, 359, 14);
-INSERT INTO public.study_attendance VALUES (314, true, 4, 360, 14);
-INSERT INTO public.study_attendance VALUES (315, true, 4, 361, 14);
-INSERT INTO public.study_attendance VALUES (316, true, NULL, 362, 14);
-INSERT INTO public.study_attendance VALUES (317, true, NULL, 363, 14);
-INSERT INTO public.study_attendance VALUES (318, true, 4, 364, 14);
-INSERT INTO public.study_attendance VALUES (319, true, NULL, 365, 14);
-INSERT INTO public.study_attendance VALUES (320, true, 3, 342, 15);
-INSERT INTO public.study_attendance VALUES (321, true, NULL, 343, 15);
-INSERT INTO public.study_attendance VALUES (322, true, NULL, 344, 15);
-INSERT INTO public.study_attendance VALUES (323, true, 3, 345, 15);
-INSERT INTO public.study_attendance VALUES (324, true, 5, 346, 15);
-INSERT INTO public.study_attendance VALUES (325, true, 5, 347, 15);
-INSERT INTO public.study_attendance VALUES (326, true, 3, 348, 15);
-INSERT INTO public.study_attendance VALUES (327, true, 5, 349, 15);
-INSERT INTO public.study_attendance VALUES (328, true, NULL, 350, 15);
-INSERT INTO public.study_attendance VALUES (329, true, NULL, 351, 15);
-INSERT INTO public.study_attendance VALUES (330, true, 4, 352, 15);
-INSERT INTO public.study_attendance VALUES (331, true, 5, 353, 15);
-INSERT INTO public.study_attendance VALUES (332, false, NULL, 354, 15);
-INSERT INTO public.study_attendance VALUES (333, true, 3, 355, 15);
-INSERT INTO public.study_attendance VALUES (334, true, 5, 356, 15);
-INSERT INTO public.study_attendance VALUES (335, false, NULL, 357, 15);
-INSERT INTO public.study_attendance VALUES (336, true, 3, 358, 15);
-INSERT INTO public.study_attendance VALUES (337, true, 5, 359, 15);
-INSERT INTO public.study_attendance VALUES (338, true, 5, 360, 15);
-INSERT INTO public.study_attendance VALUES (339, true, 4, 361, 15);
-INSERT INTO public.study_attendance VALUES (340, true, 5, 362, 15);
-INSERT INTO public.study_attendance VALUES (341, true, NULL, 363, 15);
-INSERT INTO public.study_attendance VALUES (342, true, 3, 364, 15);
-INSERT INTO public.study_attendance VALUES (343, true, 5, 365, 15);
-INSERT INTO public.study_attendance VALUES (344, true, NULL, 342, 16);
-INSERT INTO public.study_attendance VALUES (345, false, NULL, 343, 16);
-INSERT INTO public.study_attendance VALUES (346, true, NULL, 344, 16);
-INSERT INTO public.study_attendance VALUES (347, true, 5, 345, 16);
-INSERT INTO public.study_attendance VALUES (348, true, 5, 346, 16);
-INSERT INTO public.study_attendance VALUES (349, true, 5, 347, 16);
-INSERT INTO public.study_attendance VALUES (350, true, 5, 348, 16);
-INSERT INTO public.study_attendance VALUES (351, true, 3, 349, 16);
-INSERT INTO public.study_attendance VALUES (352, true, 5, 350, 16);
-INSERT INTO public.study_attendance VALUES (353, true, NULL, 351, 16);
-INSERT INTO public.study_attendance VALUES (354, true, 5, 352, 16);
-INSERT INTO public.study_attendance VALUES (355, true, 4, 353, 16);
-INSERT INTO public.study_attendance VALUES (356, true, 5, 354, 16);
-INSERT INTO public.study_attendance VALUES (357, true, 5, 355, 16);
-INSERT INTO public.study_attendance VALUES (358, true, 3, 356, 16);
-INSERT INTO public.study_attendance VALUES (359, true, 5, 357, 16);
-INSERT INTO public.study_attendance VALUES (360, true, NULL, 358, 16);
-INSERT INTO public.study_attendance VALUES (361, true, 4, 359, 16);
-INSERT INTO public.study_attendance VALUES (362, true, 5, 360, 16);
-INSERT INTO public.study_attendance VALUES (363, true, 3, 361, 16);
-INSERT INTO public.study_attendance VALUES (364, true, 5, 362, 16);
-INSERT INTO public.study_attendance VALUES (365, true, 3, 363, 16);
-INSERT INTO public.study_attendance VALUES (366, true, 4, 364, 16);
-INSERT INTO public.study_attendance VALUES (367, true, 5, 365, 16);
-INSERT INTO public.study_attendance VALUES (368, true, 3, 486, 17);
-INSERT INTO public.study_attendance VALUES (369, true, 3, 487, 17);
-INSERT INTO public.study_attendance VALUES (370, true, NULL, 488, 17);
-INSERT INTO public.study_attendance VALUES (371, true, 5, 489, 17);
-INSERT INTO public.study_attendance VALUES (372, true, 5, 490, 17);
-INSERT INTO public.study_attendance VALUES (373, true, 5, 491, 17);
-INSERT INTO public.study_attendance VALUES (374, true, 3, 492, 17);
-INSERT INTO public.study_attendance VALUES (375, true, 4, 493, 17);
-INSERT INTO public.study_attendance VALUES (376, false, NULL, 494, 17);
-INSERT INTO public.study_attendance VALUES (377, true, 4, 495, 17);
-INSERT INTO public.study_attendance VALUES (378, true, 4, 496, 17);
-INSERT INTO public.study_attendance VALUES (379, true, NULL, 497, 17);
-INSERT INTO public.study_attendance VALUES (380, true, 3, 498, 17);
-INSERT INTO public.study_attendance VALUES (381, true, NULL, 499, 17);
-INSERT INTO public.study_attendance VALUES (382, true, 5, 500, 17);
-INSERT INTO public.study_attendance VALUES (383, true, NULL, 501, 17);
-INSERT INTO public.study_attendance VALUES (384, true, 5, 502, 17);
-INSERT INTO public.study_attendance VALUES (385, true, 3, 503, 17);
-INSERT INTO public.study_attendance VALUES (386, true, 5, 504, 17);
-INSERT INTO public.study_attendance VALUES (387, true, 3, 505, 17);
-INSERT INTO public.study_attendance VALUES (388, true, NULL, 506, 17);
-INSERT INTO public.study_attendance VALUES (389, false, NULL, 507, 17);
-INSERT INTO public.study_attendance VALUES (390, true, 3, 508, 17);
-INSERT INTO public.study_attendance VALUES (391, true, 3, 486, 18);
-INSERT INTO public.study_attendance VALUES (392, false, NULL, 487, 18);
-INSERT INTO public.study_attendance VALUES (393, false, NULL, 488, 18);
-INSERT INTO public.study_attendance VALUES (394, true, NULL, 489, 18);
-INSERT INTO public.study_attendance VALUES (395, true, 5, 490, 18);
-INSERT INTO public.study_attendance VALUES (396, true, NULL, 491, 18);
-INSERT INTO public.study_attendance VALUES (397, false, NULL, 492, 18);
-INSERT INTO public.study_attendance VALUES (398, true, 4, 493, 18);
-INSERT INTO public.study_attendance VALUES (399, true, 5, 494, 18);
-INSERT INTO public.study_attendance VALUES (400, true, 3, 495, 18);
-INSERT INTO public.study_attendance VALUES (401, true, 4, 496, 18);
-INSERT INTO public.study_attendance VALUES (402, true, 4, 497, 18);
-INSERT INTO public.study_attendance VALUES (403, true, 4, 498, 18);
-INSERT INTO public.study_attendance VALUES (404, true, 5, 499, 18);
-INSERT INTO public.study_attendance VALUES (405, true, 3, 500, 18);
-INSERT INTO public.study_attendance VALUES (406, true, 5, 501, 18);
-INSERT INTO public.study_attendance VALUES (407, true, 4, 502, 18);
-INSERT INTO public.study_attendance VALUES (408, true, 4, 503, 18);
-INSERT INTO public.study_attendance VALUES (409, true, NULL, 504, 18);
-INSERT INTO public.study_attendance VALUES (410, true, NULL, 505, 18);
-INSERT INTO public.study_attendance VALUES (411, true, 5, 506, 18);
-INSERT INTO public.study_attendance VALUES (412, true, NULL, 507, 18);
-INSERT INTO public.study_attendance VALUES (413, true, 5, 508, 18);
+INSERT INTO public.study_attendance VALUES (184, true, 4, 292, 8);
+INSERT INTO public.study_attendance VALUES (185, true, 4, 270, 9);
+INSERT INTO public.study_attendance VALUES (186, true, 4, 271, 9);
+INSERT INTO public.study_attendance VALUES (187, true, NULL, 272, 9);
+INSERT INTO public.study_attendance VALUES (188, true, 5, 273, 9);
+INSERT INTO public.study_attendance VALUES (189, true, NULL, 274, 9);
+INSERT INTO public.study_attendance VALUES (190, true, NULL, 275, 9);
+INSERT INTO public.study_attendance VALUES (191, true, 5, 276, 9);
+INSERT INTO public.study_attendance VALUES (192, false, NULL, 277, 9);
+INSERT INTO public.study_attendance VALUES (193, false, NULL, 278, 9);
+INSERT INTO public.study_attendance VALUES (194, true, 4, 279, 9);
+INSERT INTO public.study_attendance VALUES (195, false, NULL, 280, 9);
+INSERT INTO public.study_attendance VALUES (196, true, NULL, 281, 9);
+INSERT INTO public.study_attendance VALUES (197, true, NULL, 282, 9);
+INSERT INTO public.study_attendance VALUES (198, true, 4, 283, 9);
+INSERT INTO public.study_attendance VALUES (199, true, NULL, 284, 9);
+INSERT INTO public.study_attendance VALUES (200, true, NULL, 285, 9);
+INSERT INTO public.study_attendance VALUES (201, true, NULL, 286, 9);
+INSERT INTO public.study_attendance VALUES (202, true, 4, 287, 9);
+INSERT INTO public.study_attendance VALUES (203, true, 4, 288, 9);
+INSERT INTO public.study_attendance VALUES (204, false, NULL, 289, 9);
+INSERT INTO public.study_attendance VALUES (205, true, 5, 290, 9);
+INSERT INTO public.study_attendance VALUES (206, false, NULL, 291, 9);
+INSERT INTO public.study_attendance VALUES (207, true, NULL, 292, 9);
+INSERT INTO public.study_attendance VALUES (208, true, 4, 270, 10);
+INSERT INTO public.study_attendance VALUES (209, true, NULL, 271, 10);
+INSERT INTO public.study_attendance VALUES (210, true, 5, 272, 10);
+INSERT INTO public.study_attendance VALUES (211, true, 5, 273, 10);
+INSERT INTO public.study_attendance VALUES (212, true, NULL, 274, 10);
+INSERT INTO public.study_attendance VALUES (213, true, 3, 275, 10);
+INSERT INTO public.study_attendance VALUES (214, true, 3, 276, 10);
+INSERT INTO public.study_attendance VALUES (215, true, NULL, 277, 10);
+INSERT INTO public.study_attendance VALUES (216, true, 5, 278, 10);
+INSERT INTO public.study_attendance VALUES (217, true, 4, 279, 10);
+INSERT INTO public.study_attendance VALUES (218, true, 4, 280, 10);
+INSERT INTO public.study_attendance VALUES (219, true, NULL, 281, 10);
+INSERT INTO public.study_attendance VALUES (220, true, 3, 282, 10);
+INSERT INTO public.study_attendance VALUES (221, true, NULL, 283, 10);
+INSERT INTO public.study_attendance VALUES (222, true, 5, 284, 10);
+INSERT INTO public.study_attendance VALUES (223, true, 4, 285, 10);
+INSERT INTO public.study_attendance VALUES (224, true, 4, 286, 10);
+INSERT INTO public.study_attendance VALUES (225, true, 4, 287, 10);
+INSERT INTO public.study_attendance VALUES (226, true, NULL, 288, 10);
+INSERT INTO public.study_attendance VALUES (227, true, 5, 289, 10);
+INSERT INTO public.study_attendance VALUES (228, true, 4, 290, 10);
+INSERT INTO public.study_attendance VALUES (229, true, 3, 291, 10);
+INSERT INTO public.study_attendance VALUES (230, true, 5, 292, 10);
+INSERT INTO public.study_attendance VALUES (231, true, 5, 270, 11);
+INSERT INTO public.study_attendance VALUES (232, true, 4, 271, 11);
+INSERT INTO public.study_attendance VALUES (233, false, NULL, 272, 11);
+INSERT INTO public.study_attendance VALUES (234, true, 5, 273, 11);
+INSERT INTO public.study_attendance VALUES (235, true, 4, 274, 11);
+INSERT INTO public.study_attendance VALUES (236, true, 5, 275, 11);
+INSERT INTO public.study_attendance VALUES (237, true, NULL, 276, 11);
+INSERT INTO public.study_attendance VALUES (238, true, NULL, 277, 11);
+INSERT INTO public.study_attendance VALUES (239, true, 5, 278, 11);
+INSERT INTO public.study_attendance VALUES (240, true, 4, 279, 11);
+INSERT INTO public.study_attendance VALUES (241, true, NULL, 280, 11);
+INSERT INTO public.study_attendance VALUES (242, true, NULL, 281, 11);
+INSERT INTO public.study_attendance VALUES (243, true, NULL, 282, 11);
+INSERT INTO public.study_attendance VALUES (244, true, 4, 283, 11);
+INSERT INTO public.study_attendance VALUES (245, true, 5, 284, 11);
+INSERT INTO public.study_attendance VALUES (246, true, 5, 285, 11);
+INSERT INTO public.study_attendance VALUES (247, true, NULL, 286, 11);
+INSERT INTO public.study_attendance VALUES (248, true, NULL, 287, 11);
+INSERT INTO public.study_attendance VALUES (249, true, NULL, 288, 11);
+INSERT INTO public.study_attendance VALUES (250, true, 5, 289, 11);
+INSERT INTO public.study_attendance VALUES (251, true, 5, 290, 11);
+INSERT INTO public.study_attendance VALUES (252, true, 5, 291, 11);
+INSERT INTO public.study_attendance VALUES (253, true, NULL, 292, 11);
+INSERT INTO public.study_attendance VALUES (254, true, 4, 270, 12);
+INSERT INTO public.study_attendance VALUES (255, true, 4, 271, 12);
+INSERT INTO public.study_attendance VALUES (256, true, NULL, 272, 12);
+INSERT INTO public.study_attendance VALUES (257, true, NULL, 273, 12);
+INSERT INTO public.study_attendance VALUES (258, true, NULL, 274, 12);
+INSERT INTO public.study_attendance VALUES (259, true, 5, 275, 12);
+INSERT INTO public.study_attendance VALUES (260, true, NULL, 276, 12);
+INSERT INTO public.study_attendance VALUES (261, true, NULL, 277, 12);
+INSERT INTO public.study_attendance VALUES (262, true, NULL, 278, 12);
+INSERT INTO public.study_attendance VALUES (263, true, NULL, 279, 12);
+INSERT INTO public.study_attendance VALUES (264, true, NULL, 280, 12);
+INSERT INTO public.study_attendance VALUES (265, true, NULL, 281, 12);
+INSERT INTO public.study_attendance VALUES (266, true, 5, 282, 12);
+INSERT INTO public.study_attendance VALUES (267, true, 3, 283, 12);
+INSERT INTO public.study_attendance VALUES (268, true, NULL, 284, 12);
+INSERT INTO public.study_attendance VALUES (269, true, NULL, 285, 12);
+INSERT INTO public.study_attendance VALUES (270, true, 3, 286, 12);
+INSERT INTO public.study_attendance VALUES (271, true, NULL, 287, 12);
+INSERT INTO public.study_attendance VALUES (272, true, 5, 288, 12);
+INSERT INTO public.study_attendance VALUES (273, true, 4, 289, 12);
+INSERT INTO public.study_attendance VALUES (274, true, NULL, 290, 12);
+INSERT INTO public.study_attendance VALUES (275, true, 4, 291, 12);
+INSERT INTO public.study_attendance VALUES (276, true, NULL, 292, 12);
+INSERT INTO public.study_attendance VALUES (277, true, NULL, 342, 13);
+INSERT INTO public.study_attendance VALUES (278, true, 3, 343, 13);
+INSERT INTO public.study_attendance VALUES (279, false, NULL, 344, 13);
+INSERT INTO public.study_attendance VALUES (280, true, 4, 345, 13);
+INSERT INTO public.study_attendance VALUES (281, true, 4, 346, 13);
+INSERT INTO public.study_attendance VALUES (282, true, NULL, 347, 13);
+INSERT INTO public.study_attendance VALUES (283, true, 4, 348, 13);
+INSERT INTO public.study_attendance VALUES (284, true, 5, 349, 13);
+INSERT INTO public.study_attendance VALUES (285, true, 5, 350, 13);
+INSERT INTO public.study_attendance VALUES (286, true, NULL, 351, 13);
+INSERT INTO public.study_attendance VALUES (287, true, 4, 352, 13);
+INSERT INTO public.study_attendance VALUES (288, true, NULL, 353, 13);
+INSERT INTO public.study_attendance VALUES (289, true, 5, 354, 13);
+INSERT INTO public.study_attendance VALUES (290, true, 3, 355, 13);
+INSERT INTO public.study_attendance VALUES (291, true, 5, 356, 13);
+INSERT INTO public.study_attendance VALUES (292, true, 5, 357, 13);
+INSERT INTO public.study_attendance VALUES (293, true, NULL, 358, 13);
+INSERT INTO public.study_attendance VALUES (294, true, NULL, 359, 13);
+INSERT INTO public.study_attendance VALUES (295, true, 5, 360, 13);
+INSERT INTO public.study_attendance VALUES (296, true, 5, 361, 13);
+INSERT INTO public.study_attendance VALUES (297, true, 5, 362, 13);
+INSERT INTO public.study_attendance VALUES (298, true, 5, 363, 13);
+INSERT INTO public.study_attendance VALUES (299, true, 3, 364, 13);
+INSERT INTO public.study_attendance VALUES (300, true, NULL, 365, 13);
+INSERT INTO public.study_attendance VALUES (301, true, 5, 342, 14);
+INSERT INTO public.study_attendance VALUES (302, true, 5, 343, 14);
+INSERT INTO public.study_attendance VALUES (303, true, 4, 344, 14);
+INSERT INTO public.study_attendance VALUES (304, true, 5, 345, 14);
+INSERT INTO public.study_attendance VALUES (305, true, 4, 346, 14);
+INSERT INTO public.study_attendance VALUES (306, true, 4, 347, 14);
+INSERT INTO public.study_attendance VALUES (307, true, 5, 348, 14);
+INSERT INTO public.study_attendance VALUES (308, true, NULL, 349, 14);
+INSERT INTO public.study_attendance VALUES (309, true, 4, 350, 14);
+INSERT INTO public.study_attendance VALUES (310, true, NULL, 351, 14);
+INSERT INTO public.study_attendance VALUES (311, true, 4, 352, 14);
+INSERT INTO public.study_attendance VALUES (312, true, 5, 353, 14);
+INSERT INTO public.study_attendance VALUES (313, true, 3, 354, 14);
+INSERT INTO public.study_attendance VALUES (314, true, NULL, 355, 14);
+INSERT INTO public.study_attendance VALUES (315, false, NULL, 356, 14);
+INSERT INTO public.study_attendance VALUES (316, false, NULL, 357, 14);
+INSERT INTO public.study_attendance VALUES (317, true, 4, 358, 14);
+INSERT INTO public.study_attendance VALUES (318, true, NULL, 359, 14);
+INSERT INTO public.study_attendance VALUES (319, true, 4, 360, 14);
+INSERT INTO public.study_attendance VALUES (320, true, 4, 361, 14);
+INSERT INTO public.study_attendance VALUES (321, true, NULL, 362, 14);
+INSERT INTO public.study_attendance VALUES (322, true, NULL, 363, 14);
+INSERT INTO public.study_attendance VALUES (323, true, 4, 364, 14);
+INSERT INTO public.study_attendance VALUES (324, true, NULL, 365, 14);
+INSERT INTO public.study_attendance VALUES (325, true, 3, 342, 15);
+INSERT INTO public.study_attendance VALUES (326, true, NULL, 343, 15);
+INSERT INTO public.study_attendance VALUES (327, true, NULL, 344, 15);
+INSERT INTO public.study_attendance VALUES (328, true, 3, 345, 15);
+INSERT INTO public.study_attendance VALUES (329, true, 5, 346, 15);
+INSERT INTO public.study_attendance VALUES (330, true, 5, 347, 15);
+INSERT INTO public.study_attendance VALUES (331, true, 3, 348, 15);
+INSERT INTO public.study_attendance VALUES (332, true, 5, 349, 15);
+INSERT INTO public.study_attendance VALUES (333, true, NULL, 350, 15);
+INSERT INTO public.study_attendance VALUES (334, true, NULL, 351, 15);
+INSERT INTO public.study_attendance VALUES (335, true, 4, 352, 15);
+INSERT INTO public.study_attendance VALUES (336, true, 5, 353, 15);
+INSERT INTO public.study_attendance VALUES (337, false, NULL, 354, 15);
+INSERT INTO public.study_attendance VALUES (338, true, 3, 355, 15);
+INSERT INTO public.study_attendance VALUES (339, true, 5, 356, 15);
+INSERT INTO public.study_attendance VALUES (340, false, NULL, 357, 15);
+INSERT INTO public.study_attendance VALUES (341, true, 3, 358, 15);
+INSERT INTO public.study_attendance VALUES (342, true, 5, 359, 15);
+INSERT INTO public.study_attendance VALUES (343, true, 5, 360, 15);
+INSERT INTO public.study_attendance VALUES (344, true, 4, 361, 15);
+INSERT INTO public.study_attendance VALUES (345, true, 5, 362, 15);
+INSERT INTO public.study_attendance VALUES (346, true, NULL, 363, 15);
+INSERT INTO public.study_attendance VALUES (347, true, 3, 364, 15);
+INSERT INTO public.study_attendance VALUES (348, true, 5, 365, 15);
+INSERT INTO public.study_attendance VALUES (349, true, NULL, 342, 16);
+INSERT INTO public.study_attendance VALUES (350, false, NULL, 343, 16);
+INSERT INTO public.study_attendance VALUES (351, true, NULL, 344, 16);
+INSERT INTO public.study_attendance VALUES (352, true, 5, 345, 16);
+INSERT INTO public.study_attendance VALUES (353, true, 5, 346, 16);
+INSERT INTO public.study_attendance VALUES (354, true, 5, 347, 16);
+INSERT INTO public.study_attendance VALUES (355, true, 5, 348, 16);
+INSERT INTO public.study_attendance VALUES (356, true, 3, 349, 16);
+INSERT INTO public.study_attendance VALUES (357, true, 5, 350, 16);
+INSERT INTO public.study_attendance VALUES (358, true, NULL, 351, 16);
+INSERT INTO public.study_attendance VALUES (359, true, 5, 352, 16);
+INSERT INTO public.study_attendance VALUES (360, true, 4, 353, 16);
+INSERT INTO public.study_attendance VALUES (361, true, 5, 354, 16);
+INSERT INTO public.study_attendance VALUES (362, true, 5, 355, 16);
+INSERT INTO public.study_attendance VALUES (363, true, 3, 356, 16);
+INSERT INTO public.study_attendance VALUES (364, true, 5, 357, 16);
+INSERT INTO public.study_attendance VALUES (365, true, NULL, 358, 16);
+INSERT INTO public.study_attendance VALUES (366, true, 4, 359, 16);
+INSERT INTO public.study_attendance VALUES (367, true, 5, 360, 16);
+INSERT INTO public.study_attendance VALUES (368, true, 3, 361, 16);
+INSERT INTO public.study_attendance VALUES (369, true, 5, 362, 16);
+INSERT INTO public.study_attendance VALUES (370, true, 3, 363, 16);
+INSERT INTO public.study_attendance VALUES (371, true, 4, 364, 16);
+INSERT INTO public.study_attendance VALUES (372, true, 5, 365, 16);
+INSERT INTO public.study_attendance VALUES (373, true, 3, 486, 17);
+INSERT INTO public.study_attendance VALUES (374, true, 3, 487, 17);
+INSERT INTO public.study_attendance VALUES (375, true, NULL, 488, 17);
+INSERT INTO public.study_attendance VALUES (376, true, 5, 489, 17);
+INSERT INTO public.study_attendance VALUES (377, true, 5, 490, 17);
+INSERT INTO public.study_attendance VALUES (378, true, 5, 491, 17);
+INSERT INTO public.study_attendance VALUES (379, true, 3, 492, 17);
+INSERT INTO public.study_attendance VALUES (380, true, 4, 493, 17);
+INSERT INTO public.study_attendance VALUES (381, false, NULL, 494, 17);
+INSERT INTO public.study_attendance VALUES (382, true, 4, 495, 17);
+INSERT INTO public.study_attendance VALUES (383, true, 4, 496, 17);
+INSERT INTO public.study_attendance VALUES (384, true, NULL, 497, 17);
+INSERT INTO public.study_attendance VALUES (385, true, 3, 498, 17);
+INSERT INTO public.study_attendance VALUES (386, true, NULL, 499, 17);
+INSERT INTO public.study_attendance VALUES (387, true, 5, 500, 17);
+INSERT INTO public.study_attendance VALUES (388, true, NULL, 501, 17);
+INSERT INTO public.study_attendance VALUES (389, true, 5, 502, 17);
+INSERT INTO public.study_attendance VALUES (390, true, 3, 503, 17);
+INSERT INTO public.study_attendance VALUES (391, true, 5, 504, 17);
+INSERT INTO public.study_attendance VALUES (392, true, 3, 505, 17);
+INSERT INTO public.study_attendance VALUES (393, true, NULL, 506, 17);
+INSERT INTO public.study_attendance VALUES (394, false, NULL, 507, 17);
+INSERT INTO public.study_attendance VALUES (395, true, 3, 508, 17);
+INSERT INTO public.study_attendance VALUES (396, true, NULL, 509, 17);
+INSERT INTO public.study_attendance VALUES (397, true, 3, 486, 18);
+INSERT INTO public.study_attendance VALUES (398, false, NULL, 487, 18);
+INSERT INTO public.study_attendance VALUES (399, false, NULL, 488, 18);
+INSERT INTO public.study_attendance VALUES (400, true, NULL, 489, 18);
+INSERT INTO public.study_attendance VALUES (401, true, 5, 490, 18);
+INSERT INTO public.study_attendance VALUES (402, true, NULL, 491, 18);
+INSERT INTO public.study_attendance VALUES (403, false, NULL, 492, 18);
+INSERT INTO public.study_attendance VALUES (404, true, 4, 493, 18);
+INSERT INTO public.study_attendance VALUES (405, true, 5, 494, 18);
+INSERT INTO public.study_attendance VALUES (406, true, 3, 495, 18);
+INSERT INTO public.study_attendance VALUES (407, true, 4, 496, 18);
+INSERT INTO public.study_attendance VALUES (408, true, 4, 497, 18);
+INSERT INTO public.study_attendance VALUES (409, true, 4, 498, 18);
+INSERT INTO public.study_attendance VALUES (410, true, 5, 499, 18);
+INSERT INTO public.study_attendance VALUES (411, true, 3, 500, 18);
+INSERT INTO public.study_attendance VALUES (412, true, 5, 501, 18);
+INSERT INTO public.study_attendance VALUES (413, true, 4, 502, 18);
+INSERT INTO public.study_attendance VALUES (414, true, 4, 503, 18);
+INSERT INTO public.study_attendance VALUES (415, true, NULL, 504, 18);
+INSERT INTO public.study_attendance VALUES (416, true, NULL, 505, 18);
+INSERT INTO public.study_attendance VALUES (417, true, 5, 506, 18);
+INSERT INTO public.study_attendance VALUES (418, true, NULL, 507, 18);
+INSERT INTO public.study_attendance VALUES (419, true, 5, 508, 18);
+INSERT INTO public.study_attendance VALUES (420, true, 4, 509, 18);
 
 
 --
@@ -2051,20 +2064,20 @@ INSERT INTO public.study_payment VALUES (40, 19800.00, 'card', '2026-12-21', 22)
 -- Data for Name: users_user; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.users_user VALUES (13, '!RCCT63Ot3IMtdAIyTfN5ZB716N97iNjjWEKeN9T2', NULL, false, 'manager', 'Наталья', 'Орлова', 'manager@example.com', false, true, '2026-12-25 15:33:22.397197+00', 'manager', 'Борисовна', '+79120000021', NULL);
-INSERT INTO public.users_user VALUES (11, '!C0Iy2B9EqjuC9C4J2umaa1454aPNoFqvslcMQ4xv', NULL, false, 'panina', 'Юлия', 'Панина', 'panina@example.com', false, true, '2026-12-25 15:33:22.393201+00', 'client', 'Викторовна', '+79120000011', NULL);
-INSERT INTO public.users_user VALUES (12, '!wVCO9mA7lswk3BDnDislq1RbAX6pBsKANjvsV2Cr', NULL, false, 'ryabov', 'Тимур', 'Рябов', 'ryabov@example.com', false, true, '2026-12-25 15:33:22.395237+00', 'client', 'Ильич', '+79120000012', NULL);
-INSERT INTO public.users_user VALUES (1, '!KlewzISW7BrKVPyZ5PgOIRVIhH8i2y1FIEe4VwFj', NULL, false, 'client', 'Анна', 'Соколова', 'client@example.com', false, true, '2026-12-25 15:33:22.37198+00', 'client', 'Игоревна', '+79120000001', NULL);
-INSERT INTO public.users_user VALUES (2, '!Y6I89kDnyyn9IO2Gn7mwAVy2WfvzNofDFJt9Ej1K', NULL, false, 'belyaev', 'Кирилл', 'Беляев', 'belyaev@example.com', false, true, '2026-12-25 15:33:22.374883+00', 'client', 'Олегович', '+79120000002', NULL);
-INSERT INTO public.users_user VALUES (3, '!nCezRpy6KQ8JowspinjwsXGsmJmzfuWZBooPq84B', NULL, false, 'vlasova', 'Мария', 'Власова', 'vlasova@example.com', false, true, '2026-12-25 15:33:22.377036+00', 'client', 'Андреевна', '+79120000003', NULL);
-INSERT INTO public.users_user VALUES (4, '!43lm8SpNQjHmp7ecCZLT673Gm1tM9hyyUPKCyR5b', NULL, false, 'grachev', 'Илья', 'Грачёв', 'grachev@example.com', false, true, '2026-12-25 15:33:22.379139+00', 'client', 'Денисович', '+79120000004', NULL);
-INSERT INTO public.users_user VALUES (5, '!5qGDqxXYvmu8CjLWWaEoQYHzaS13NrflUcW29Dcx', NULL, false, 'dyomina', 'Полина', 'Дёмина', 'dyomina@example.com', false, true, '2026-12-25 15:33:22.38114+00', 'client', 'Сергеевна', '+79120000005', NULL);
-INSERT INTO public.users_user VALUES (6, '!ayUcs76ZHL5fehLZBMXEffV1kUm4JdxskkSoMjTL', NULL, false, 'zhukov', 'Артур', 'Жуков', 'zhukov@example.com', false, true, '2026-12-25 15:33:22.383177+00', 'client', 'Маратович', '+79120000006', NULL);
-INSERT INTO public.users_user VALUES (7, '!WdTvYyldoU2rwUHnURCRPd6gWTHH1B393DB4LNOc', NULL, false, 'ivashova', 'Ксения', 'Ивашова', 'ivashova@example.com', false, true, '2026-12-25 15:33:22.385168+00', 'client', 'Павловна', '+79120000007', NULL);
-INSERT INTO public.users_user VALUES (8, '!DaNbzWjRUhcfYdoLfvNZ3818wPHuR8zmZ79CTPZe', NULL, false, 'kotov', 'Никита', 'Котов', 'kotov@example.com', false, true, '2026-12-25 15:33:22.387172+00', 'client', 'Романович', '+79120000008', NULL);
-INSERT INTO public.users_user VALUES (14, '!P2CexGzr6TtHPC0FuPfdod4sBJsdESXLW7XN2WIJ', NULL, true, 'admin', 'Виктор', 'Куксгаузен', 'admin@example.com', true, true, '2026-12-25 15:33:22.399206+00', 'admin', 'Викторович', '+79120000022', NULL);
-INSERT INTO public.users_user VALUES (9, '!JGtwvYXSvvz9Itz2jZIWN3vJWYmyJQb9N7WrVJZ2', NULL, false, 'lisina', 'Вера', 'Лисина', 'lisina@example.com', false, true, '2026-12-25 15:33:22.389152+00', 'client', 'Николаевна', '+79120000009', NULL);
-INSERT INTO public.users_user VALUES (10, '!UUqtCV7rAVBwLCq1MZYelBMN2MXXvDK7aYU2Xj66', NULL, false, 'morozov', 'Глеб', 'Морозов', 'morozov@example.com', false, true, '2026-12-25 15:33:22.391169+00', 'client', 'Алексеевич', '+79120000010', NULL);
+INSERT INTO public.users_user VALUES (13, '!yZ7w0QJx5sCQc1CoSBVZoFxqqGx3UPjihGAB9KU6', NULL, false, 'manager', 'Наталья', 'Орлова', 'manager@example.com', false, true, '2026-12-26 05:47:11.960519+00', 'manager', 'Борисовна', '+79120000021', NULL);
+INSERT INTO public.users_user VALUES (11, '!bQt3tANtFQFd4Wvvvbfdf5XlGdShejRrlYjcg6Hh', NULL, false, 'panina', 'Юлия', 'Панина', 'panina@example.com', false, true, '2026-12-26 05:47:11.956855+00', 'client', 'Викторовна', '+79120000011', NULL);
+INSERT INTO public.users_user VALUES (12, '!e1qFP9KKczfZ2d4OptkazikAukAkDeTm7s9dsByJ', NULL, false, 'ryabov', 'Тимур', 'Рябов', 'ryabov@example.com', false, true, '2026-12-26 05:47:11.958733+00', 'client', 'Ильич', '+79120000012', NULL);
+INSERT INTO public.users_user VALUES (1, '!bKUQt0NuQ3lZuUVFgjCWTkxK96oTHHK9HlNUMQlN', NULL, false, 'client', 'Анна', 'Соколова', 'client@example.com', false, true, '2026-12-26 05:47:11.93506+00', 'client', 'Игоревна', '+79120000001', NULL);
+INSERT INTO public.users_user VALUES (2, '!EMU8qDLZhSeinwuElx8bAbxPoJolkU6wCgzqJjyV', NULL, false, 'belyaev', 'Кирилл', 'Беляев', 'belyaev@example.com', false, true, '2026-12-26 05:47:11.937805+00', 'client', 'Олегович', '+79120000002', NULL);
+INSERT INTO public.users_user VALUES (3, '!YYAZRjA1KBfodw3svI1xAf3AiuMBNg3QGkiZL0MH', NULL, false, 'vlasova', 'Мария', 'Власова', 'vlasova@example.com', false, true, '2026-12-26 05:47:11.939841+00', 'client', 'Андреевна', '+79120000003', NULL);
+INSERT INTO public.users_user VALUES (4, '!XlMwHmceRs84LnDTpLvnqkP2CyLAUEg7fA8il6nP', NULL, false, 'grachev', 'Илья', 'Грачёв', 'grachev@example.com', false, true, '2026-12-26 05:47:11.941998+00', 'client', 'Денисович', '+79120000004', NULL);
+INSERT INTO public.users_user VALUES (5, '!etOiY7WsguVnSBbgd72KoQnLMI6zrF0c92hoxsUq', NULL, false, 'dyomina', 'Полина', 'Дёмина', 'dyomina@example.com', false, true, '2026-12-26 05:47:11.944169+00', 'client', 'Сергеевна', '+79120000005', NULL);
+INSERT INTO public.users_user VALUES (6, '!GZb4Co1kTvZ2uSG6hCDBYxkCXD5HksdiSKjBEjfw', NULL, false, 'zhukov', 'Артур', 'Жуков', 'zhukov@example.com', false, true, '2026-12-26 05:47:11.946285+00', 'client', 'Маратович', '+79120000006', NULL);
+INSERT INTO public.users_user VALUES (7, '!tBI9r73umjHfXGyYovm3lwt1YUzWrnkZ9QABS80S', NULL, false, 'ivashova', 'Ксения', 'Ивашова', 'ivashova@example.com', false, true, '2026-12-26 05:47:11.94862+00', 'client', 'Павловна', '+79120000007', NULL);
+INSERT INTO public.users_user VALUES (8, '!XalHaH351go7z9EEDtoNDQDyNBpWimnJPPSwufej', NULL, false, 'kotov', 'Никита', 'Котов', 'kotov@example.com', false, true, '2026-12-26 05:47:11.950707+00', 'client', 'Романович', '+79120000008', NULL);
+INSERT INTO public.users_user VALUES (14, '!4xHI29xbScLYzujLHinooUU5vKP6GGddOMpvA9Od', NULL, true, 'admin', 'Виктор', 'Куксгаузен', 'admin@example.com', true, true, '2026-12-26 05:47:11.962384+00', 'admin', 'Викторович', '+79120000022', NULL);
+INSERT INTO public.users_user VALUES (9, '!lgdtrawS1xyL0RSA3TVn78NtEGT3g9a8ZjnCHS8D', NULL, false, 'lisina', 'Вера', 'Лисина', 'lisina@example.com', false, true, '2026-12-26 05:47:11.952903+00', 'client', 'Николаевна', '+79120000009', NULL);
+INSERT INTO public.users_user VALUES (10, '!1Pl7uh46yg93au4fheVrMjebdNlZLQARsCSHFwGR', NULL, false, 'morozov', 'Глеб', 'Морозов', 'morozov@example.com', false, true, '2026-12-26 05:47:11.955031+00', 'client', 'Алексеевич', '+79120000010', NULL);
 
 
 --
@@ -2104,7 +2117,7 @@ SELECT pg_catalog.setval('public.auth_permission_id_seq', 80, true);
 -- Name: content_feedback_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.content_feedback_id_seq', 1, false);
+SELECT pg_catalog.setval('public.content_feedback_id_seq', 3, true);
 
 
 --
@@ -2195,7 +2208,7 @@ SELECT pg_catalog.setval('public.django_content_type_id_seq', 20, true);
 -- Name: django_migrations_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.django_migrations_id_seq', 25, true);
+SELECT pg_catalog.setval('public.django_migrations_id_seq', 27, true);
 
 
 --
@@ -2209,7 +2222,7 @@ SELECT pg_catalog.setval('public.study_application_id_seq', 8, true);
 -- Name: study_attendance_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.study_attendance_id_seq', 413, true);
+SELECT pg_catalog.setval('public.study_attendance_id_seq', 420, true);
 
 
 --
@@ -2501,6 +2514,14 @@ ALTER TABLE ONLY public.django_session
 
 ALTER TABLE ONLY public.study_attendance
     ADD CONSTRAINT one_mark_per_lesson UNIQUE (lesson_id, enrollment_id);
+
+
+--
+-- Name: study_application study_application_enrollment_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.study_application
+    ADD CONSTRAINT study_application_enrollment_id_key UNIQUE (enrollment_id);
 
 
 --
@@ -3012,6 +3033,14 @@ ALTER TABLE ONLY public.study_application
 
 ALTER TABLE ONLY public.study_application
     ADD CONSTRAINT study_application_course_id_c43f5e04_fk_courses_course_id FOREIGN KEY (course_id) REFERENCES public.courses_course(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: study_application study_application_enrollment_id_b71cf1bf_fk_study_enrollment_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.study_application
+    ADD CONSTRAINT study_application_enrollment_id_b71cf1bf_fk_study_enrollment_id FOREIGN KEY (enrollment_id) REFERENCES public.study_enrollment(id) DEFERRABLE INITIALLY DEFERRED;
 
 
 --

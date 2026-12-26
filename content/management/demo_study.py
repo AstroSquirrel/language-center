@@ -73,52 +73,9 @@ ENROLLMENTS = {
     "EN-C1-1": ["ryabov"],
 }
 
-TOPICS = {
-    "EN-B2-1": [
-        "Входная работа и знакомство",
-        "Времена группы Perfect",
-        "Чтение: статья об учёбе за рубежом",
-        "Косвенная речь",
-        "Деловое письмо: запрос",
-        "Условные предложения",
-        "Обсуждение: удалённая работа",
-        "Пассивный залог",
-        "Лексика: наука и технологии",
-        "Аудирование: интервью",
-        "Проверочная работа",
-        "Модальные глаголы предположения",
-        "Деловое письмо: жалоба",
-        "Чтение: инструкция к прибору",
-        "Герундий и инфинитив",
-        "Подготовка выступления",
-        "Выступления слушателей",
-        "Фразовые глаголы",
-        "Описание графиков и таблиц",
-        "Телефонный разговор",
-        "Артикли: сложные случаи",
-        "Обсуждение: экология",
-        "Повторение грамматики",
-        "Проверочная работа",
-    ],
-    "DE-A2-1": [
-        "Повторение уровня A1",
-        "Прошедшее время Perfekt",
-        "Город и транспорт",
-        "Дательный падеж",
-        "Моя квартира",
-        "Предлоги места",
-        "Проверочная работа",
-        "Здоровье и визит к врачу",
-        "Модальные глаголы",
-        "Письмо другу",
-        "Степени сравнения",
-        "Праздники и подарки",
-    ],
-}
-
 
 def read(name):
-    """Список записей из content/demo/<name>.json."""
+    """Данные из файла content/demo/<name>.json."""
     path = settings.BASE_DIR / "content" / "demo" / f"{name}.json"
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -162,14 +119,16 @@ def make_user(username, last_name, first_name, patronymic, phone, role):
 
 
 def make_enrollments(clients):
+    topics = read("topics")
     number = 0
     for code, usernames in ENROLLMENTS.items():
         group = Group.objects.select_related("course").get(code=code)
         random = Random(code)  # одинаковые оценки при каждом запуске
         lessons = list(group.lessons.order_by("date"))
-        for lesson, topic in zip(lessons, TOPICS.get(code, [])):
-            lesson.topic = topic
-            lesson.save(update_fields=["topic"])
+        for lesson, topic in zip(lessons, topics.get(code, [])):
+            if not lesson.topic:
+                lesson.topic = topic
+                lesson.save(update_fields=["topic"])
         for username in usernames:
             number += 1
             is_running = group.status == Group.Status.ACTIVE
