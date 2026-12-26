@@ -2,6 +2,7 @@
 {% block page %}
 {% include "office/filter.html" %}
 {% if clients %}
+<p class="downloads"><a href="{% url 'office_clients_excel' %}?{{ request.GET.urlencode }}">Скачать список в Excel</a></p>
 <table class="stack">
   <thead><tr><th>ФИО</th><th>Телефон</th><th>Почта</th><th>Учится в группах</th></tr></thead>
   <tbody>

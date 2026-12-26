@@ -266,3 +266,4 @@ small { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
 .journal select { width: 90px; }
 .journal .errorlist { margin: 6px 0 0; }
 .downloads { margin-top: 14px; }
+.downloads a + a { margin-left: 20px; }

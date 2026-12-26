@@ -31,7 +31,7 @@
       {% endfor %}
     </tbody>
   </table>
-  <p class="downloads"><a href="{% url 'office_group_word' group.pk %}">Скачать ведомость в Word</a></p>
+  <p class="downloads"><a href="{% url 'office_group_word' group.pk %}">Скачать ведомость в Word</a> <a href="{% url 'office_group_excel' group.pk %}">Скачать журнал в Excel</a></p>
   {% else %}<p class="empty-note">В группе пока никого нет. Слушатели появятся после зачисления по заявкам.</p>{% endif %}
 </section>
 {% if past %}

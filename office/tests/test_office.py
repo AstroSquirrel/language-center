@@ -6,6 +6,7 @@ from unittest import mock
 
 from django.urls import reverse
 from docx import Document
+from openpyxl import load_workbook
 
 from config.testing import DemoDataTestCase
 from content.models import Feedback
@@ -269,3 +270,52 @@ class OfficeTests(DemoDataTestCase):
         text = self.word_text(address)
         for item in group.enrollments.all():
             self.assertIn(item.client.full_name, text)
+
+    def excel(self, name, *args, **query):
+        """Скачанная книга Excel."""
+        answer = self.client.get(reverse(name, args=args), query)
+        self.assertEqual(answer.status_code, 200)
+        return load_workbook(BytesIO(b"".join(answer.streaming_content)))
+
+    def test_contracts_in_excel(self):
+        book = self.excel("office_contracts_excel", state="debt")
+        rows = list(book["Договоры"].values)[1:-1]
+        debts = {x.contract_number: x.debt for x in Enrollment.objects.all()}
+        self.assertEqual(
+            {row[0]: row[8] for row in rows},
+            {number: debt for number, debt in debts.items() if debt},
+        )
+        total = list(book["Договоры"].values)[-1]
+        self.assertEqual(total[6], f"=SUM(G2:G{len(rows) + 1})")
+
+    def test_group_in_excel(self):
+        group = Group.objects.get(code="EN-B2-1")
+        book = self.excel("office_group_excel", group.pk)
+        rows = list(book["Журнал"].values)
+        item = Enrollment.objects.get(contract_number="ИЯ-2026-001")
+        row = next(x for x in rows if x[0] == item.client.full_name)
+        missed = item.attendance.filter(is_present=False).count()
+        self.assertEqual(row.count("н"), missed)
+        self.assertEqual(row[-2], item.attendance.count() - missed)
+
+    def test_text_does_not_become_formula(self):
+        User.objects.filter(username="client").update(last_name="=1+1")
+        sheet = self.excel("office_clients_excel", q="1+1")["Слушатели"]
+        self.assertEqual(sheet.max_row, 2)
+        self.assertEqual(sheet["A2"].data_type, "s")
+
+    def test_empty_excel(self):
+        book = self.excel("office_contracts_excel", q="нет такого")
+        self.assertEqual(book["Договоры"].max_row, 1)
+
+    def test_downloads_are_closed_for_clients(self):
+        self.client.force_login(User.objects.get(username="client"))
+        group = Group.objects.first()
+        for address in (
+            reverse("office_contracts_excel"),
+            reverse("office_clients_excel"),
+            reverse("office_group_excel", args=[group.pk]),
+            reverse("office_group_word", args=[group.pk]),
+        ):
+            with self.subTest(address=address):
+                self.assertEqual(self.client.get(address).status_code, 403)

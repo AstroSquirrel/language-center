@@ -4,6 +4,7 @@
 {% include "office/filter.html" %}
 {% if contracts %}
 <p>Оплачено: <b>{{ totals.total_received|floatformat:"-2"|intcomma }} ₽</b>, осталось: <b>{{ totals.total_rest|floatformat:"-2"|intcomma }} ₽</b></p>
+<p class="downloads"><a href="{% url 'office_contracts_excel' %}?{{ request.GET.urlencode }}">Скачать договоры и оплаты в Excel</a></p>
 <table class="stack">
   <thead><tr><th>Договор</th><th>Слушатель</th><th>Группа</th><th class="number">Стоимость</th><th class="number">Оплачено</th><th class="number">Осталось</th></tr></thead>
   <tbody>
