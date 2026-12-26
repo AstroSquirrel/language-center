@@ -1,0 +1,21 @@
+{% extends "study/base.html" %}
+{% block page %}
+{% include "office/filter.html" %}
+{% if applications %}
+<table class="stack">
+  <thead><tr><th>Заявка</th><th>Слушатель</th><th>Курс</th><th>Получена</th><th>Статус</th></tr></thead>
+  <tbody>
+    {% for item in applications %}
+    <tr>
+      <td data-label="Заявка"><a href="{% url 'office_application' item.pk %}">№ {{ item.pk }}</a></td>
+      <td data-label="Слушатель">{{ item.client }}</td>
+      <td data-label="Курс">{{ item.course }}</td>
+      <td data-label="Получена">{{ item.created_at|date:"d.m.Y" }}</td>
+      <td data-label="Статус"><span class="status {{ item.status }}">{{ item.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% include "pages.html" %}
+{% else %}<p class="empty-note">Таких заявок нет.</p>{% endif %}
+{% endblock %}

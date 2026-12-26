@@ -8,7 +8,7 @@
 <section>
   <h2>Новые заявки</h2>
   {% if applications %}
-  <ul>{% for item in applications %}<li>{{ item.client }}: {{ item.course }}, {{ item.created_at|date:"j E" }}</li>{% endfor %}</ul>
+  <ul>{% for item in applications %}<li><a href="{% url 'office_application' item.pk %}">{{ item.client }}</a>: {{ item.course }}, {{ item.created_at|date:"j E" }}</li>{% endfor %}</ul>
   {% else %}<p class="empty-note">Новых заявок нет.</p>{% endif %}
 </section>
 <section>

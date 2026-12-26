@@ -1,0 +1,49 @@
+{% extends "study/base.html" %}
+{% load humanize %}
+{% block page %}
+<p><span class="status {{ application.status }}">{{ application.get_status_display }}</span> получена {{ application.created_at|date:"j E Y, H:i" }}{% if application.manager %}, менеджер {{ application.manager }}{% endif %}</p>
+<dl class="figures">
+  <div><dt>Слушатель</dt><dd>{{ application.client }}</dd></div>
+  <div><dt>Телефон</dt><dd>{{ application.client.phone|default:"не указан" }}</dd></div>
+  <div><dt>Почта</dt><dd>{{ application.client.email|default:"не указана" }}</dd></div>
+  <div><dt>Курс</dt><dd><a href="{{ application.course.get_absolute_url }}">{{ application.course }}</a>, {{ application.course.price|floatformat:0|intcomma }} ₽</dd></div>
+</dl>
+<div class="text">
+  {% if application.comment %}<p>Пожелания: {{ application.comment }}</p>{% endif %}
+  {% if application.answer %}<p>Ответ слушателю: {{ application.answer }}</p>{% endif %}
+  {% if application.enrollment %}<p>Оформлен {{ application.enrollment }}, группа {{ application.enrollment.group }}.</p>{% endif %}
+</div>
+{% if contracts %}
+<section>
+  <h2>Договоры слушателя</h2>
+  <ul>{% for item in contracts %}<li>{{ item }}: {{ item.group.course }}, группа {{ item.group }}{% if not item.is_active %}, обучение завершено{% endif %}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% if application.is_open %}
+  {% if application.status == "new" %}
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="take"><button class="button light">Взять в работу</button></form>
+  {% endif %}
+<div class="decisions">
+  <section>
+    <h2>Зачислить</h2>
+    {% if enroll_form.fields.group.queryset %}
+    <form class="form" method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="action" value="enroll">
+      {% include "form_fields.html" with form=enroll_form %}
+      <p><button class="button">Зачислить и оформить договор</button></p>
+    </form>
+    {% else %}<p class="empty-note">Подходящих групп нет. Попросите администратора открыть новую или откажите с объяснением.</p>{% endif %}
+  </section>
+  <section>
+    <h2>Отказать</h2>
+    <form class="form" method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="action" value="reject">
+      {% include "form_fields.html" with form=reject_form %}
+      <p><button class="button light">Отказать</button></p>
+    </form>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

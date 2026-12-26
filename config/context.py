@@ -30,6 +30,7 @@ ACCOUNT_MENUS = {
     ],
     User.Role.MANAGER: [
         ("office", "Обзор"),
+        ("office_applications", "Заявки"),
         ("profile", "Личные данные"),
     ],
 }
@@ -38,6 +39,7 @@ ACCOUNT_MENUS = {
 SECTIONS = {
     "apply": "applications",
     "password": "profile",
+    "office_application": "office_applications",
     "language": "languages",
     "course": "courses",
     "teacher": "teachers",

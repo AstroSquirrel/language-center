@@ -58,6 +58,14 @@ class Application(models.Model):
         verbose_name="менеджер",
     )
     answer = models.TextField("ответ менеджера", blank=True)
+    enrollment = models.OneToOneField(
+        "Enrollment",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="application",
+        verbose_name="договор",
+    )
     created_at = models.DateTimeField("создана", auto_now_add=True)
     updated_at = models.DateTimeField("изменена", auto_now=True)
 
@@ -79,6 +87,11 @@ class Application(models.Model):
 
     def __str__(self):
         return f"Заявка № {self.pk}"
+
+    @property
+    def is_open(self):
+        """Заявка ещё ждёт решения менеджера."""
+        return self.status in (self.Status.NEW, self.Status.IN_WORK)
 
     @property
     def can_be_cancelled(self):
@@ -166,6 +179,20 @@ class Enrollment(models.Model):
                     "с другой группой слушателя."
                 }
             )
+
+    @staticmethod
+    def next_number(year):
+        """Следующий свободный номер договора: ИЯ-2026-001, ИЯ-2026-002…"""
+        prefix = f"ИЯ-{year}-"
+        numbers = Enrollment.objects.filter(
+            contract_number__startswith=prefix
+        ).values_list("contract_number", flat=True)
+        used = [
+            int(number.removeprefix(prefix))
+            for number in numbers
+            if number.removeprefix(prefix).isdecimal()
+        ]
+        return f"{prefix}{max(used, default=0) + 1:03}"
 
     @property
     def paid(self):
