@@ -1,0 +1,13 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}
+<div class="breadcrumbs"><a href="{% url 'admin:index' %}">Панель администратора</a> &rsaquo; <a href="{% url 'admin:courses_group_changelist' %}">Группы</a> &rsaquo; {{ title }}</div>
+{% endblock %}
+{% block content %}
+<p>{{ group.course }}, преподаватель {{ group.teacher }}. Начало {{ group.start_date|date:"d.m.Y" }}, {{ group.course.hours }} академических часов.</p>
+<p>Занятия создаются до конца курса, праздники пропускаются. Если аудитория или преподаватель заняты, расписание не сохранится.</p>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <p><button class="button">Составить расписание</button></p>
+</form>
+{% endblock %}

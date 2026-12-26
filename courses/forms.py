@@ -1,11 +1,11 @@
 """Формы поиска и отбора на открытых страницах."""
 
-from datetime import date
+from datetime import date, time
 
 from django import forms
 from django.core.validators import MaxValueValidator, MinValueValidator
 
-from .models import Language, Level, Teacher
+from .models import Language, Level, Room, Teacher
 
 
 class CourseFilterForm(forms.Form):
@@ -53,4 +53,36 @@ class ScheduleFilterForm(forms.Form):
             MinValueValidator(date(2020, 1, 1)),
             MaxValueValidator(date(2100, 1, 1)),
         ],
+    )
+
+
+class ScheduleForm(forms.Form):
+    """Дни и время занятий группы для составления расписания."""
+
+    DAYS = [
+        (0, "понедельник"),
+        (1, "вторник"),
+        (2, "среда"),
+        (3, "четверг"),
+        (4, "пятница"),
+        (5, "суббота"),
+    ]
+
+    days = forms.TypedMultipleChoiceField(
+        label="Дни недели",
+        choices=DAYS,
+        coerce=int,
+        widget=forms.CheckboxSelectMultiple,
+    )
+    begin = forms.TimeField(
+        label="Начало занятия",
+        help_text="Занятие длится 90 минут.",
+        widget=forms.TimeInput(attrs={"type": "time"}),
+        validators=[
+            MinValueValidator(time(8)),
+            MaxValueValidator(time(20)),
+        ],
+    )
+    room = forms.ModelChoiceField(
+        Room.objects.all(), label="Аудитория", empty_label="Выберите аудиторию"
     )
