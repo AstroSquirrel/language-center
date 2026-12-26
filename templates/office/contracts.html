@@ -1,0 +1,24 @@
+{% extends "study/base.html" %}
+{% load humanize %}
+{% block page %}
+{% include "office/filter.html" %}
+{% if contracts %}
+<p>Оплачено: <b>{{ totals.total_received|floatformat:"-2"|intcomma }} ₽</b>, осталось: <b>{{ totals.total_rest|floatformat:"-2"|intcomma }} ₽</b></p>
+<table class="stack">
+  <thead><tr><th>Договор</th><th>Слушатель</th><th>Группа</th><th class="number">Стоимость</th><th class="number">Оплачено</th><th class="number">Осталось</th></tr></thead>
+  <tbody>
+    {% for item in contracts %}
+    <tr>
+      <td data-label="Договор"><a class="nowrap" href="{% url 'office_contract' item.pk %}">{{ item.contract_number }}</a></td>
+      <td data-label="Слушатель">{{ item.client }}</td>
+      <td data-label="Группа" class="nowrap">{{ item.group }}</td>
+      <td class="number" data-label="Стоимость">{{ item.price|floatformat:"-2"|intcomma }} ₽</td>
+      <td class="number" data-label="Оплачено">{{ item.received|floatformat:"-2"|intcomma }} ₽</td>
+      <td class="number" data-label="Осталось">{{ item.rest|floatformat:"-2"|intcomma }} ₽</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% include "pages.html" %}
+{% else %}<p class="empty-note">Таких договоров нет.</p>{% endif %}
+{% endblock %}

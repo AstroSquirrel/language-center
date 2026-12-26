@@ -6,8 +6,9 @@ from unittest import mock
 from django.urls import reverse
 
 from config.testing import DemoDataTestCase
+from content.models import Feedback
 from courses.models import Group, Lesson
-from study.models import Application, Attendance
+from study.models import Application, Attendance, Enrollment
 from users.models import User
 
 PAGES = [
@@ -15,6 +16,9 @@ PAGES = [
     "office_applications",
     "office_groups",
     "office_journal",
+    "office_clients",
+    "office_contracts",
+    "office_questions",
 ]
 
 
@@ -167,3 +171,68 @@ class OfficeTests(DemoDataTestCase):
         group.refresh_from_db()
         self.assertEqual(group.status, Group.Status.FINISHED)
         self.assertFalse(group.enrollments.filter(is_active=True).exists())
+
+    def test_client_search(self):
+        address = reverse("office_clients")
+        found = self.client.get(address, {"q": "соколова"}).context["clients"]
+        self.assertEqual([x.username for x in found], ["client"])
+        page = self.client.get(address, {"state": "studying"})
+        self.assertEqual(page.context["paginator"].count, 12)
+        manager = reverse("office_client", args=[self.manager.pk])
+        self.assertEqual(self.client.get(manager).status_code, 404)
+
+    def test_contract_totals(self):
+        page = self.client.get(reverse("office_contracts"), {"state": "debt"})
+        rest = sum(x.debt for x in Enrollment.objects.all() if x.debt > 0)
+        self.assertEqual(page.context["totals"]["total_rest"], rest)
+        self.assertTrue(all(x.rest > 0 for x in page.context["contracts"]))
+
+    def test_payment(self):
+        contract = Enrollment.objects.get(
+            client__username="client", group__code="EN-B2-1"
+        )
+        address = reverse("office_contract", args=[contract.pk])
+        data = {"amount": "3000.50", "method": "card", "paid_at": "2026-12-25"}
+        self.assertRedirects(self.client.post(address, data), address)
+        self.assertEqual(str(contract.debt), "4999.50")
+        for changes in (
+            {"amount": "5000"},
+            {"amount": "0"},
+            {"amount": ""},
+            {"paid_at": "2099-01-01"},
+        ):
+            with self.subTest(changes=changes):
+                page = self.client.post(address, data | changes)
+                self.assertContains(page, "Оплата не принята")
+        self.assertEqual(str(contract.debt), "4999.50")
+
+    def test_question(self):
+        question = Feedback.objects.create(
+            name="Анна", email="anna@example.com", text="Есть ли места?"
+        )
+        address = reverse("office_questions")
+        self.assertContains(self.client.get(address), "Есть ли места?")
+        data = {"question": question.pk, "done": "1"}
+        self.assertRedirects(self.client.post(address, data), address)
+        self.assertNotContains(self.client.get(address), "Есть ли места?")
+        done = self.client.get(address, {"state": "done"})
+        self.assertContains(done, "Есть ли места?")
+
+    def test_detail_pages(self):
+        contract = Enrollment.objects.first()
+        pages = [
+            reverse("office_contract", args=[contract.pk]),
+            reverse("office_client", args=[contract.client_id]),
+            reverse("office_group", args=[contract.group_id]),
+            reverse(
+                "office_application", args=[Application.objects.first().pk]
+            ),
+        ]
+        for page in pages:
+            with self.subTest(page=page):
+                self.assertEqual(self.client.get(page).status_code, 200)
+        self.client.force_login(contract.client)
+        for page in pages:
+            with self.subTest(page=page):
+                self.assertEqual(self.client.get(page).status_code, 403)
+                self.assertEqual(self.client.post(page).status_code, 403)

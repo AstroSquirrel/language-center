@@ -33,6 +33,9 @@ ACCOUNT_MENUS = {
         ("office_applications", "Заявки"),
         ("office_groups", "Группы"),
         ("office_journal", "Журнал"),
+        ("office_clients", "Слушатели"),
+        ("office_contracts", "Договоры и оплаты"),
+        ("office_questions", "Вопросы с сайта"),
         ("profile", "Личные данные"),
     ],
 }
@@ -44,6 +47,8 @@ SECTIONS = {
     "office_application": "office_applications",
     "office_group": "office_groups",
     "office_lesson": "office_journal",
+    "office_client": "office_clients",
+    "office_contract": "office_contracts",
     "language": "languages",
     "course": "courses",
     "teacher": "teachers",

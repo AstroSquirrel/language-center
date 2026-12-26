@@ -2,7 +2,7 @@
 {% block page %}
 <dl class="figures big">
   <div><dt>Новых заявок</dt><dd><a href="{% url 'office_applications' %}?status=new">{{ applications|length }}</a></dd></div>
-  <div><dt>Вопросов без ответа</dt><dd>{{ questions }}</dd></div>
+  <div><dt>Вопросов без ответа</dt><dd><a href="{% url 'office_questions' %}">{{ questions }}</a></dd></div>
   <div><dt>Занятий без отметок</dt><dd><a href="{% url 'office_journal' %}?state=empty">{{ unmarked }}</a></dd></div>
 </dl>
 <section>

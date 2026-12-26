@@ -1,0 +1,34 @@
+{% extends "study/base.html" %}
+{% load humanize %}
+{% block page %}
+<dl class="figures">
+  <div><dt>Телефон</dt><dd>{{ listener.phone|default:"не указан" }}</dd></div>
+  <div><dt>Почта</dt><dd>{% if listener.email %}<a href="mailto:{{ listener.email }}">{{ listener.email }}</a>{% else %}не указана{% endif %}</dd></div>
+  <div><dt>Дата рождения</dt><dd>{{ listener.birth_date|date:"d.m.Y"|default:"не указана" }}</dd></div>
+  <div><dt>Регистрация</dt><dd>{{ listener.date_joined|date:"d.m.Y" }}</dd></div>
+</dl>
+<section>
+  <h2>Договоры</h2>
+  {% if contracts %}
+  <table class="stack">
+    <thead><tr><th>Договор</th><th>Курс</th><th>Группа</th><th class="number">Осталось оплатить</th></tr></thead>
+    <tbody>
+      {% for item in contracts %}
+      <tr>
+        <td data-label="Договор"><a href="{% url 'office_contract' item.pk %}">{{ item.contract_number }}</a></td>
+        <td data-label="Курс">{{ item.group.course }}</td>
+        <td data-label="Группа"><a href="{% url 'office_group' item.group_id %}">{{ item.group }}</a></td>
+        <td class="number" data-label="Осталось оплатить">{{ item.debt|floatformat:"-2"|intcomma }} ₽</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="empty-note">Договоров нет.</p>{% endif %}
+</section>
+<section>
+  <h2>Заявки</h2>
+  {% if applications %}
+  <ul>{% for item in applications %}<li><a href="{% url 'office_application' item.pk %}">{{ item }}</a> от {{ item.created_at|date:"d.m.Y" }}: {{ item.course }}, {{ item.get_status_display|lower }}</li>{% endfor %}</ul>
+  {% else %}<p class="empty-note">Заявок нет.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "study/base.html" %}
+{% block page %}
+{% include "office/filter.html" %}
+{% if questions %}
+<ul class="records">
+  {% for item in questions %}
+  <li>
+    <h2>{{ item.name }}</h2>
+    <p class="facts">{{ item.created_at|date:"j E Y, H:i" }}, <a href="mailto:{{ item.email }}">{{ item.email }}</a></p>
+    <p>{{ item.text|linebreaksbr }}</p>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="question" value="{{ item.pk }}">
+      <input type="hidden" name="done" value="{{ item.is_processed|yesno:'0,1' }}">
+      <button class="button light">{% if item.is_processed %}Открыть снова{% else %}Ответ отправлен{% endif %}</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% include "pages.html" %}
+{% else %}<p class="empty-note">Таких вопросов нет.</p>{% endif %}
+{% endblock %}

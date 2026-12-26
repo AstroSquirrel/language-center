@@ -1,0 +1,20 @@
+{% extends "study/base.html" %}
+{% block page %}
+{% include "office/filter.html" %}
+{% if clients %}
+<table class="stack">
+  <thead><tr><th>ФИО</th><th>Телефон</th><th>Почта</th><th>Учится в группах</th></tr></thead>
+  <tbody>
+    {% for item in clients %}
+    <tr>
+      <td data-label="ФИО"><a href="{% url 'office_client' item.pk %}">{{ item }}</a></td>
+      <td data-label="Телефон">{{ item.phone|default:"не указан" }}</td>
+      <td data-label="Почта">{{ item.email|default:"не указана" }}</td>
+      <td data-label="Учится в группах">{{ item.studying }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% include "pages.html" %}
+{% else %}<p class="empty-note">Таких слушателей нет.</p>{% endif %}
+{% endblock %}

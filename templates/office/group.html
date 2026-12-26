@@ -23,8 +23,8 @@
     <tbody>
       {% for item in enrollments %}
       <tr>
-        <td data-label="Слушатель">{{ item.client }}{% if not item.is_active %} <span class="facts">обучение завершено</span>{% endif %}</td>
-        <td data-label="Договор">{{ item.contract_number }}</td>
+        <td data-label="Слушатель"><a href="{% url 'office_client' item.client_id %}">{{ item.client }}</a>{% if not item.is_active %} <span class="facts">обучение завершено</span>{% endif %}</td>
+        <td data-label="Договор"><a href="{% url 'office_contract' item.pk %}">{{ item.contract_number }}</a></td>
         <td data-label="Посещено">{% if item.total %}{{ item.visited }} из {{ item.total }}{% else %}–{% endif %}</td>
         <td data-label="Средняя оценка">{{ item.average|floatformat:1|default:"–" }}</td>
       </tr>

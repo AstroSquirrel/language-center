@@ -1,8 +1,11 @@
 """Кабинет менеджера: заявки, зачисление, журнал, договоры и вопросы."""
 
+from decimal import Decimal
+
 from django.contrib import messages
 from django.db import IntegrityError, transaction
-from django.db.models import Avg, Count, Q
+from django.db.models import Avg, Count, F, Q, Sum
+from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404, redirect
 from django.utils import timezone
 from django.urls import reverse
@@ -22,10 +25,14 @@ from users.models import User
 
 from .forms import (
     ApplicationFilterForm,
+    ClientFilterForm,
+    ContractFilterForm,
     EnrollForm,
     GroupFilterForm,
     JournalFilterForm,
     LessonForm,
+    PaymentForm,
+    QuestionFilterForm,
     RejectForm,
 )
 
@@ -360,3 +367,149 @@ class LessonView(OfficePage, FormErrorMixin, UpdateView):
             response = super().form_valid(form)
         messages.success(self.request, "Журнал сохранён.")
         return response
+
+
+class ClientsView(FilteredList):
+    """Зарегистрированные слушатели."""
+
+    template_name = "office/clients.html"
+    title = "Слушатели"
+    context_object_name = "clients"
+    filter_form = ClientFilterForm
+
+    def get_queryset(self):
+        self.queryset = (
+            User.objects.filter(role=User.Role.CLIENT)
+            .annotate(
+                studying=Count(
+                    "enrollments", filter=Q(enrollments__is_active=True)
+                )
+            )
+            .order_by("last_name", "first_name", "pk")
+        )
+        return super().get_queryset()
+
+    def apply_filters(self, items, data):
+        items = items.filter(search_client(data.get("q", ""), path=""))
+        if data.get("state") == "studying":
+            items = items.filter(studying__gt=0)
+        if data.get("state") == "free":
+            items = items.filter(studying=0)
+        return items
+
+
+class ClientView(OfficePage, DetailView):
+    """Карточка слушателя: контакты, договоры и заявки."""
+
+    template_name = "office/client.html"
+    context_object_name = "listener"  # имя client занято тестами Django
+    parents = OfficePage.parents + [("Слушатели", "office_clients")]
+    queryset = User.objects.filter(role=User.Role.CLIENT)
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            contracts=self.object.enrollments.select_related("group__course"),
+            applications=self.object.applications.select_related("course"),
+            **kwargs,
+        )
+
+
+class ContractsView(FilteredList):
+    """Договоры с суммой оплат и остатком."""
+
+    template_name = "office/contracts.html"
+    title = "Договоры и оплаты"
+    context_object_name = "contracts"
+    filter_form = ContractFilterForm
+
+    def get_queryset(self):
+        self.queryset = (
+            Enrollment.objects.select_related("client", "group__course")
+            .annotate(received=Coalesce(Sum("payments__amount"), Decimal(0)))
+            .annotate(rest=F("price") - F("received"))
+            .order_by("-contract_date", "-contract_number")
+        )
+        return super().get_queryset()
+
+    def apply_filters(self, items, data):
+        text = data.get("q", "").strip()
+        if text:
+            items = items.filter(
+                search_client(text) | Q(contract_number__icontains=text)
+            )
+        if data.get("group"):
+            items = items.filter(group=data["group"])
+        if data.get("state") == "debt":
+            items = items.filter(rest__gt=0)
+        if data.get("state") == "paid":
+            items = items.filter(rest=0)
+        return items
+
+    def get_context_data(self, **kwargs):
+        # Итоги считаются по всем найденным договорам, а не по странице
+        totals = self.object_list.aggregate(
+            total_received=Sum("received"), total_rest=Sum("rest")
+        )
+        return super().get_context_data(totals=totals, **kwargs)
+
+
+class ContractView(OfficePage, DetailView):
+    """Договор: условия, оплаты и приём новой оплаты."""
+
+    template_name = "office/contract.html"
+    context_object_name = "contract"
+    parents = OfficePage.parents + [("Договоры и оплаты", "office_contracts")]
+    queryset = Enrollment.objects.select_related("client", "group__course")
+
+    def get_context_data(self, **kwargs):
+        contract = self.object
+        kwargs.setdefault("form", PaymentForm(enrollment=contract))
+        return super().get_context_data(
+            payments=contract.payments.all(), **kwargs
+        )
+
+    def post(self, request, pk):
+        self.object = self.get_object()
+        with transaction.atomic():
+            # Проверка остатка блокирует договор до записи оплаты
+            form = PaymentForm(request.POST, enrollment=self.object)
+            if form.is_valid():
+                payment = form.save()
+                messages.success(
+                    request,
+                    f"Оплата {payment.amount:.2f} ₽ принята, "
+                    f"осталось {self.object.debt:.2f} ₽.",
+                )
+                return redirect("office_contract", pk)
+        messages.error(request, "Оплата не принята. Проверьте поля.")
+        return self.render_to_response(self.get_context_data(form=form))
+
+
+class QuestionsView(FilteredList):
+    """Вопросы из формы обратной связи."""
+
+    template_name = "office/questions.html"
+    title = "Вопросы с сайта"
+    context_object_name = "questions"
+    filter_form = QuestionFilterForm
+    model = Feedback
+
+    def apply_filters(self, items, data):
+        for word in data.get("q", "").split():
+            items = items.filter(
+                Q(name__icontains=word)
+                | Q(email__icontains=word)
+                | Q(text__icontains=word)
+            )
+        state = data.get("state")
+        if state == "all":
+            return items
+        return items.filter(is_processed=state == "done")
+
+    def post(self, request):
+        question = get_object_or_404(Feedback, pk=request.POST.get("question"))
+        question.is_processed = request.POST.get("done") == "1"
+        question.save(update_fields=["is_processed"])
+        label = "закрыт" if question.is_processed else "снова открыт"
+        messages.success(request, f"Вопрос от {question.name} {label}.")
+        return redirect("office_questions")

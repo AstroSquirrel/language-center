@@ -22,4 +22,15 @@ urlpatterns = [
     path(
         "journal/<int:pk>/", views.LessonView.as_view(), name="office_lesson"
     ),
+    path("clients/", views.ClientsView.as_view(), name="office_clients"),
+    path(
+        "clients/<int:pk>/", views.ClientView.as_view(), name="office_client"
+    ),
+    path("contracts/", views.ContractsView.as_view(), name="office_contracts"),
+    path(
+        "contracts/<int:pk>/",
+        views.ContractView.as_view(),
+        name="office_contract",
+    ),
+    path("questions/", views.QuestionsView.as_view(), name="office_questions"),
 ]

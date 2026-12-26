@@ -7,14 +7,14 @@
   <dl class="figures">
     <div><dt>Курс</dt><dd><a href="{{ item.group.course.get_absolute_url }}">{{ item.group.course }}</a></dd></div>
     <div><dt>Группа</dt><dd>{{ item.group }}{% if not item.is_active %}, обучение завершено{% endif %}</dd></div>
-    <div><dt>Стоимость</dt><dd>{{ item.price|floatformat:0|intcomma }} ₽</dd></div>
-    <div><dt>Оплачено</dt><dd>{{ item.paid|floatformat:0|intcomma }} ₽</dd></div>
-    <div><dt>Осталось</dt><dd><b>{{ item.debt|floatformat:0|intcomma }} ₽</b></dd></div>
+    <div><dt>Стоимость</dt><dd>{{ item.price|floatformat:"-2"|intcomma }} ₽</dd></div>
+    <div><dt>Оплачено</dt><dd>{{ item.paid|floatformat:"-2"|intcomma }} ₽</dd></div>
+    <div><dt>Осталось</dt><dd><b>{{ item.debt|floatformat:"-2"|intcomma }} ₽</b></dd></div>
   </dl>
   {% if item.payments.all %}
   <table>
     <thead><tr><th>Дата оплаты</th><th>Способ</th><th class="number">Сумма</th></tr></thead>
-    <tbody>{% for payment in item.payments.all %}<tr><td>{{ payment.paid_at|date:"d.m.Y" }}</td><td>{{ payment.get_method_display }}</td><td class="number">{{ payment.amount|floatformat:0|intcomma }} ₽</td></tr>{% endfor %}</tbody>
+    <tbody>{% for payment in item.payments.all %}<tr><td>{{ payment.paid_at|date:"d.m.Y" }}</td><td>{{ payment.get_method_display }}</td><td class="number">{{ payment.amount|floatformat:"-2"|intcomma }} ₽</td></tr>{% endfor %}</tbody>
   </table>
   {% else %}<p class="empty-note">Оплат по договору ещё не было.</p>{% endif %}
 </section>

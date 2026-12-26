@@ -25,7 +25,7 @@
 {% if enrollments %}
   <section>
     <h2>Оплата</h2>
-    {% if debt > 0 %}<p>Осталось оплатить: <b>{{ debt|floatformat:0|intcomma }} ₽</b></p>{% else %}<p>Обучение оплачено полностью.</p>{% endif %}
+    {% if debt > 0 %}<p>Осталось оплатить: <b>{{ debt|floatformat:"-2"|intcomma }} ₽</b></p>{% else %}<p>Обучение оплачено полностью.</p>{% endif %}
     <p><a href="{% url 'contracts' %}">Договоры и оплаты</a></p>
   </section>
 {% endif %}

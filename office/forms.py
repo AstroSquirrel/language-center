@@ -4,7 +4,7 @@ from django import forms
 from django.utils import timezone
 
 from courses.models import Group, Language, Lesson
-from study.models import Application, Attendance, Enrollment
+from study.models import Application, Attendance, Enrollment, Payment
 
 
 def not_in_future(day):
@@ -190,3 +190,73 @@ class LessonForm(forms.ModelForm):
                 },
             )
         return lesson
+
+
+class ClientFilterForm(forms.Form):
+    """Поиск слушателей."""
+
+    q = forms.CharField(
+        label="ФИО, телефон или почта", max_length=100, required=False
+    )
+    state = forms.ChoiceField(
+        label="Обучение",
+        choices=[
+            ("", "Все"),
+            ("studying", "Учатся сейчас"),
+            ("free", "Сейчас не учатся"),
+        ],
+        required=False,
+    )
+
+
+class ContractFilterForm(forms.Form):
+    """Отбор договоров."""
+
+    q = forms.CharField(
+        label="Слушатель или номер договора", max_length=100, required=False
+    )
+    group = forms.ModelChoiceField(
+        Group.objects.order_by("code"),
+        label="Группа",
+        required=False,
+        empty_label="Все группы",
+    )
+    state = forms.ChoiceField(
+        label="Оплата",
+        choices=[("", "Все"), ("debt", "Есть долг"), ("paid", "Оплачены")],
+        required=False,
+    )
+
+
+class PaymentForm(forms.ModelForm):
+    """Новая оплата по договору."""
+
+    class Meta:
+        model = Payment
+        fields = ["amount", "method", "paid_at"]
+        labels = {"amount": "Сумма, ₽", "paid_at": "Дата оплаты"}
+        widgets = {
+            "paid_at": forms.DateInput(
+                format="%Y-%m-%d", attrs={"type": "date"}
+            )
+        }
+
+    def __init__(self, *args, enrollment, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.instance.enrollment = enrollment
+
+    def clean_paid_at(self):
+        return not_in_future(self.cleaned_data["paid_at"])
+
+
+class QuestionFilterForm(forms.Form):
+    """Отбор вопросов с сайта."""
+
+    q = forms.CharField(
+        label="Имя, почта или текст", max_length=100, required=False
+    )
+    state = forms.ChoiceField(
+        label="Состояние",
+        choices=[("", "Без ответа"), ("done", "С ответом"), ("all", "Все")],
+        required=False,
+    )

@@ -1,0 +1,34 @@
+{% extends "study/base.html" %}
+{% load humanize %}
+{% block page %}
+<dl class="figures">
+  <div><dt>Слушатель</dt><dd><a href="{% url 'office_client' contract.client_id %}">{{ contract.client }}</a></dd></div>
+  <div><dt>Дата</dt><dd>{{ contract.contract_date|date:"d.m.Y" }}</dd></div>
+  <div><dt>Курс</dt><dd>{{ contract.group.course }}</dd></div>
+  <div><dt>Группа</dt><dd><a href="{% url 'office_group' contract.group_id %}">{{ contract.group }}</a>{% if not contract.is_active %}, обучение завершено{% endif %}</dd></div>
+</dl>
+<dl class="figures">
+  <div><dt>Стоимость</dt><dd>{{ contract.price|floatformat:"-2"|intcomma }} ₽</dd></div>
+  <div><dt>Оплачено</dt><dd>{{ contract.paid|floatformat:"-2"|intcomma }} ₽</dd></div>
+  <div><dt>Осталось</dt><dd><b>{{ contract.debt|floatformat:"-2"|intcomma }} ₽</b></dd></div>
+</dl>
+<section>
+  <h2>Оплаты</h2>
+  {% if payments %}
+  <table>
+    <thead><tr><th>Дата</th><th>Способ</th><th class="number">Сумма</th></tr></thead>
+    <tbody>{% for item in payments %}<tr><td>{{ item.paid_at|date:"d.m.Y" }}</td><td>{{ item.get_method_display }}</td><td class="number">{{ item.amount|floatformat:"-2"|intcomma }} ₽</td></tr>{% endfor %}</tbody>
+  </table>
+  {% else %}<p class="empty-note">Оплат пока не было.</p>{% endif %}
+</section>
+{% if contract.debt > 0 %}
+<section>
+  <h2>Принять оплату</h2>
+  <form class="form" method="post" novalidate>
+    {% csrf_token %}
+    {% include "form_fields.html" %}
+    <p><button class="button">Принять оплату</button></p>
+  </form>
+</section>
+{% else %}<p>Договор оплачен полностью.</p>{% endif %}
+{% endblock %}

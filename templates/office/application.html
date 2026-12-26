@@ -3,7 +3,7 @@
 {% block page %}
 <p><span class="status {{ application.status }}">{{ application.get_status_display }}</span> получена {{ application.created_at|date:"j E Y, H:i" }}{% if application.manager %}, менеджер {{ application.manager }}{% endif %}</p>
 <dl class="figures">
-  <div><dt>Слушатель</dt><dd>{{ application.client }}</dd></div>
+  <div><dt>Слушатель</dt><dd><a href="{% url 'office_client' application.client_id %}">{{ application.client }}</a></dd></div>
   <div><dt>Телефон</dt><dd>{{ application.client.phone|default:"не указан" }}</dd></div>
   <div><dt>Почта</dt><dd>{{ application.client.email|default:"не указана" }}</dd></div>
   <div><dt>Курс</dt><dd><a href="{{ application.course.get_absolute_url }}">{{ application.course }}</a>, {{ application.course.price|floatformat:0|intcomma }} ₽</dd></div>
@@ -11,12 +11,12 @@
 <div class="text">
   {% if application.comment %}<p>Пожелания: {{ application.comment }}</p>{% endif %}
   {% if application.answer %}<p>Ответ слушателю: {{ application.answer }}</p>{% endif %}
-  {% if application.enrollment %}<p>Оформлен {{ application.enrollment }}, группа {{ application.enrollment.group }}.</p>{% endif %}
+  {% if application.enrollment %}<p>Оформлен <a href="{% url 'office_contract' application.enrollment_id %}">{{ application.enrollment }}</a>, группа {{ application.enrollment.group }}.</p>{% endif %}
 </div>
 {% if contracts %}
 <section>
   <h2>Договоры слушателя</h2>
-  <ul>{% for item in contracts %}<li>{{ item }}: {{ item.group.course }}, группа {{ item.group }}{% if not item.is_active %}, обучение завершено{% endif %}</li>{% endfor %}</ul>
+  <ul>{% for item in contracts %}<li><a href="{% url 'office_contract' item.pk %}">{{ item }}</a>: {{ item.group.course }}, группа {{ item.group }}{% if not item.is_active %}, обучение завершено{% endif %}</li>{% endfor %}</ul>
 </section>
 {% endif %}
 {% if application.is_open %}
