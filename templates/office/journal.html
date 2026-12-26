@@ -1,0 +1,21 @@
+{% extends "study/base.html" %}
+{% block page %}
+{% include "office/filter.html" %}
+{% if lessons %}
+<table class="stack">
+  <thead><tr><th>Дата</th><th>Группа</th><th>Тема</th><th>Преподаватель</th><th>Присутствовали</th></tr></thead>
+  <tbody>
+    {% for lesson in lessons %}
+    <tr>
+      <td data-label="Дата"><a href="{% url 'office_lesson' lesson.pk %}">{{ lesson.date|date:"d.m.Y" }}, {{ lesson.start_time|date:"H:i" }}</a></td>
+      <td data-label="Группа"><span class="tag" style="--cover: {{ lesson.group.course.language.color }}">{{ lesson.group }}</span></td>
+      <td data-label="Тема">{{ lesson.topic|default:"не указана" }}</td>
+      <td data-label="Преподаватель">{{ lesson.group.teacher }}</td>
+      <td data-label="Присутствовали">{% if lesson.marked %}{{ lesson.visited }} из {{ lesson.marked }}{% else %}<span class="absent">не отмечено</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% include "pages.html" %}
+{% else %}<p class="empty-note">Таких занятий нет. В журнале видны только занятия, которые уже прошли или идут сегодня.</p>{% endif %}
+{% endblock %}

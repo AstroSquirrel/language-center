@@ -31,6 +31,8 @@ ACCOUNT_MENUS = {
     User.Role.MANAGER: [
         ("office", "Обзор"),
         ("office_applications", "Заявки"),
+        ("office_groups", "Группы"),
+        ("office_journal", "Журнал"),
         ("profile", "Личные данные"),
     ],
 }
@@ -40,6 +42,8 @@ SECTIONS = {
     "apply": "applications",
     "password": "profile",
     "office_application": "office_applications",
+    "office_group": "office_groups",
+    "office_lesson": "office_journal",
     "language": "languages",
     "course": "courses",
     "teacher": "teachers",

@@ -1,0 +1,24 @@
+{% extends "study/base.html" %}
+{% block page %}
+<p>{{ lesson.date|date:"j E Y, l"|lower }}, {{ lesson.start_time|date:"H:i" }}–{{ lesson.end_time|date:"H:i" }}, {{ lesson.room }}, преподаватель {{ lesson.group.teacher }}. <a href="{% url 'office_group' lesson.group_id %}">Открыть группу</a></p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  <p class="topic">{{ form.topic.label_tag }}{{ form.topic }}</p>
+  {{ form.topic.errors }}
+  {% if form.enrollments %}
+  <table class="stack journal">
+    <thead><tr><th>Слушатель</th><th>Присутствие</th><th>Оценка</th></tr></thead>
+    <tbody>
+      {% for enrollment, present, grade in form.rows %}
+      <tr>
+        <td data-label="Слушатель">{{ enrollment.client }}</td>
+        <td data-label="Присутствие"><label>{{ present }} да</label></td>
+        <td data-label="Оценка"><div>{{ grade }}{{ grade.errors }}</div></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="empty-note">В этот день в группе ещё не было слушателей. Можно указать только тему.</p>{% endif %}
+  <p><button class="button">Сохранить журнал</button></p>
+</form>
+{% endblock %}

@@ -259,3 +259,7 @@ small { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
 /* Кабинет менеджера */
 .big dd { font-size: 40px; font-weight: 800; line-height: 1.1; }
 .decisions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 0 40px; margin-top: 34px; }
+.topic { max-width: 560px; }
+.journal label { margin: 0; font-size: 16px; }
+.journal select { width: 90px; }
+.journal .errorlist { margin: 6px 0 0; }

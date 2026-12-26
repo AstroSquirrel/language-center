@@ -2,19 +2,32 @@
 
 from django.contrib import messages
 from django.db import IntegrityError, transaction
-from django.db.models import Count, Q
+from django.db.models import Avg, Count, Q
 from django.shortcuts import get_object_or_404, redirect
 from django.utils import timezone
-from django.views.generic import DetailView, ListView, TemplateView
+from django.urls import reverse
+from django.views.generic import (
+    DetailView,
+    ListView,
+    TemplateView,
+    UpdateView,
+)
 
-from config.pages import PageMixin
+from config.pages import FormErrorMixin, PageMixin
 from content.models import Feedback
 from courses.models import Group, Lesson
 from study.models import Application, Enrollment, locked
 from users.access import RoleRequiredMixin
 from users.models import User
 
-from .forms import ApplicationFilterForm, EnrollForm, RejectForm
+from .forms import (
+    ApplicationFilterForm,
+    EnrollForm,
+    GroupFilterForm,
+    JournalFilterForm,
+    LessonForm,
+    RejectForm,
+)
 
 
 class OfficePage(RoleRequiredMixin, PageMixin):
@@ -216,3 +229,134 @@ class ApplicationView(OfficePage, DetailView):
             self.request,
             f"{enrollment.client} – группа {enrollment.group}, {enrollment}.",
         )
+
+
+class GroupsView(FilteredList):
+    """Учебные группы."""
+
+    template_name = "office/groups.html"
+    title = "Группы"
+    context_object_name = "groups"
+    filter_form = GroupFilterForm
+    queryset = Group.objects.select_related("course__language", "teacher")
+
+    def apply_filters(self, items, data):
+        for word in data.get("q", "").split():
+            items = items.filter(
+                Q(code__icontains=word)
+                | Q(course__title__icontains=word)
+                | Q(teacher__full_name__icontains=word)
+            )
+        if data.get("status"):
+            items = items.filter(status=data["status"])
+        if data.get("language"):
+            items = items.filter(course__language=data["language"])
+        return items
+
+
+class GroupView(OfficePage, DetailView):
+    """Состав группы, занятия и перевод на следующий этап."""
+
+    template_name = "office/group.html"
+    parents = OfficePage.parents + [("Группы", "office_groups")]
+    queryset = Group.objects.select_related("course__language", "teacher")
+
+    def get_title(self):
+        return f"Группа {self.object}"
+
+    def get_context_data(self, **kwargs):
+        group = self.object
+        lessons = group.lessons.annotate(marked=Count("attendance"))
+        today = timezone.localdate()
+        return super().get_context_data(
+            enrollments=group.enrollments.select_related("client")
+            .annotate(
+                total=Count("attendance"),
+                visited=Count(
+                    "attendance", filter=Q(attendance__is_present=True)
+                ),
+                average=Avg("attendance__grade"),
+            )
+            .order_by("-is_active", "client__last_name"),
+            past=lessons.filter(date__lte=today).order_by("-date")[:5],
+            future=lessons.filter(date__gt=today).select_related("room")[:5],
+            next_status=group.next_status and group.next_status.label.lower(),
+            **kwargs,
+        )
+
+    def post(self, request, pk):
+        with transaction.atomic():
+            group = get_object_or_404(locked(Group), pk=pk)
+            # Статус из формы не даёт двойному щелчку пройти два этапа
+            if request.POST.get("status") != group.status:
+                messages.error(request, "Статус группы уже изменён.")
+                return redirect("office_group", pk)
+            if not group.next_status:
+                messages.error(request, "Обучение в группе уже завершено.")
+                return redirect("office_group", pk)
+            group.status = group.next_status
+            group.save(update_fields=["status"])
+            if group.status == Group.Status.FINISHED:
+                group.enrollments.update(is_active=False)
+        label = group.get_status_display().lower()
+        messages.success(request, f"Группа {group}: {label}.")
+        return redirect("office_group", pk)
+
+
+class JournalView(FilteredList):
+    """Занятия, которые уже прошли или идут сегодня."""
+
+    template_name = "office/journal.html"
+    title = "Журнал"
+    context_object_name = "lessons"
+    filter_form = JournalFilterForm
+
+    def get_queryset(self):
+        self.queryset = (
+            Lesson.objects.filter(date__lte=timezone.localdate())
+            .select_related("group__course__language", "group__teacher")
+            .annotate(
+                marked=Count("attendance"),
+                visited=Count(
+                    "attendance", filter=Q(attendance__is_present=True)
+                ),
+            )
+            .order_by("-date", "-start_time")
+        )
+        return super().get_queryset()
+
+    def apply_filters(self, items, data):
+        if data.get("group"):
+            items = items.filter(group=data["group"])
+        if data.get("day"):
+            items = items.filter(date=data["day"])
+        if data.get("state") == "empty":
+            items = items.filter(pk__in=lessons_without_marks().values("pk"))
+        return items
+
+
+class LessonView(OfficePage, FormErrorMixin, UpdateView):
+    """Отметки о посещении и оценки за одно занятие."""
+
+    template_name = "office/lesson.html"
+    parents = OfficePage.parents + [("Журнал", "office_journal")]
+    form_class = LessonForm
+    error_message = "Журнал не сохранён. Проверьте отмеченные строки."
+
+    def get_queryset(self):
+        # Будущие занятия открыть нельзя: отмечать ещё некого
+        return Lesson.objects.filter(
+            date__lte=timezone.localdate()
+        ).select_related("group__course__language", "group__teacher", "room")
+
+    def get_title(self):
+        return f"Занятие группы {self.object.group}"
+
+    def get_success_url(self):
+        return reverse("office_lesson", args=[self.object.pk])
+
+    def form_valid(self, form):
+        with transaction.atomic():
+            response = super().form_valid(form)
+        messages.success(self.request, "Журнал сохранён.")
+        return response

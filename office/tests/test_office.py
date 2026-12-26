@@ -1,13 +1,21 @@
 """Проверки кабинета менеджера."""
 
+from datetime import date
+from unittest import mock
+
 from django.urls import reverse
 
 from config.testing import DemoDataTestCase
-from courses.models import Group
-from study.models import Application
+from courses.models import Group, Lesson
+from study.models import Application, Attendance
 from users.models import User
 
-PAGES = ["office", "office_applications"]
+PAGES = [
+    "office",
+    "office_applications",
+    "office_groups",
+    "office_journal",
+]
 
 
 class OfficeTests(DemoDataTestCase):
@@ -108,3 +116,54 @@ class OfficeTests(DemoDataTestCase):
         self.client.force_login(item.client)
         page = self.client.get(reverse("applications"))
         self.assertContains(page, "Группа не набралась")
+
+    def test_journal(self):
+        lesson = Lesson.objects.filter(
+            group__code="EN-B2-1", date="2026-12-14"
+        ).get()
+        address = reverse("office_lesson", args=[lesson.pk])
+        items = list(lesson.listeners())
+        self.assertEqual(len(items), 7)
+        data = {"topic": "Фразовые глаголы"}
+        for item in items:
+            data[f"present_{item.pk}"] = "on"
+            data[f"grade_{item.pk}"] = "4"
+        self.assertRedirects(self.client.post(address, data), address)
+        marks = lesson.attendance.all()
+        self.assertEqual({x.grade for x in marks}, {4})
+        self.assertEqual(len(marks), 7)
+
+        del data[f"present_{items[0].pk}"]  # отсутствует, но с оценкой
+        page = self.client.post(address, data)
+        self.assertContains(page, "Отсутствующему оценка не ставится")
+        self.assertEqual(lesson.attendance.filter(grade=4).count(), 7)
+
+    def test_future_lesson_is_closed(self):
+        lesson = Lesson.objects.order_by("-date").first()
+        with mock.patch(
+            "office.views.timezone.localdate", return_value=date(2026, 12, 25)
+        ):
+            address = reverse("office_lesson", args=[lesson.pk])
+            self.assertEqual(self.client.get(address).status_code, 404)
+
+    def test_lessons_without_marks(self):
+        address = reverse("office_journal")
+        Attendance.objects.filter(lesson__date="2026-12-14").delete()
+        query = {"state": "empty", "day": "2026-12-14"}
+        found = self.client.get(address, query).context["lessons"]
+        codes = {x.group.code for x in found}
+        self.assertEqual(codes, {"EN-B2-1", "ZH-A2-1"})
+
+    def test_group_goes_through_stages(self):
+        group = Group.objects.get(code="EN-A1-3")
+        address = reverse("office_group", args=[group.pk])
+        self.client.post(address, {"status": "open"})
+        self.client.post(address, {"status": "open"})  # двойной щелчок
+        group.refresh_from_db()
+        self.assertEqual(group.status, Group.Status.ACTIVE)
+        self.assertTrue(group.enrollments.filter(is_active=True).exists())
+        self.client.post(address, {"status": "active"})
+        self.client.post(address, {"status": "finished"})
+        group.refresh_from_db()
+        self.assertEqual(group.status, Group.Status.FINISHED)
+        self.assertFalse(group.enrollments.filter(is_active=True).exists())

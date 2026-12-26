@@ -1,0 +1,49 @@
+{% extends "study/base.html" %}
+{% block page %}
+<dl class="figures">
+  <div><dt>Курс</dt><dd><a href="{{ group.course.get_absolute_url }}">{{ group.course }}</a></dd></div>
+  <div><dt>Преподаватель</dt><dd>{{ group.teacher }}</dd></div>
+  <div><dt>Начало</dt><dd>{{ group.start_date|date:"j E Y" }}</dd></div>
+  <div><dt>Свободно мест</dt><dd>{{ group.free_seats }} из {{ group.capacity }}</dd></div>
+  <div><dt>Статус</dt><dd>{{ group.get_status_display|lower }}</dd></div>
+</dl>
+{% if next_status %}
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="status" value="{{ group.status }}">
+  <p><button class="button light">Перевести в статус «{{ next_status }}»</button></p>
+  {% if group.status == "active" %}<p class="facts">Обучение всех слушателей группы будет отмечено как завершённое.</p>{% endif %}
+</form>
+{% endif %}
+<section>
+  <h2>Слушатели</h2>
+  {% if enrollments %}
+  <table class="stack">
+    <thead><tr><th>Слушатель</th><th>Договор</th><th>Посещено</th><th>Средняя оценка</th></tr></thead>
+    <tbody>
+      {% for item in enrollments %}
+      <tr>
+        <td data-label="Слушатель">{{ item.client }}{% if not item.is_active %} <span class="facts">обучение завершено</span>{% endif %}</td>
+        <td data-label="Договор">{{ item.contract_number }}</td>
+        <td data-label="Посещено">{% if item.total %}{{ item.visited }} из {{ item.total }}{% else %}–{% endif %}</td>
+        <td data-label="Средняя оценка">{{ item.average|floatformat:1|default:"–" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="empty-note">В группе пока никого нет. Слушатели появятся после зачисления по заявкам.</p>{% endif %}
+</section>
+{% if past %}
+<section>
+  <h2>Последние занятия</h2>
+  <ul>{% for lesson in past %}<li><a href="{% url 'office_lesson' lesson.pk %}">{{ lesson.date|date:"j E" }}</a>, {{ lesson.topic|default:"тема не указана" }}{% if not lesson.marked %} <span class="absent">без отметок</span>{% endif %}</li>{% endfor %}</ul>
+  <p><a href="{% url 'office_journal' %}?group={{ group.pk }}">Весь журнал группы</a></p>
+</section>
+{% endif %}
+{% if future %}
+<section>
+  <h2>Ближайшие занятия</h2>
+  <ul>{% for lesson in future %}<li>{{ lesson.date|date:"j E, l"|lower }}, {{ lesson.start_time|date:"H:i" }}, {{ lesson.room }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

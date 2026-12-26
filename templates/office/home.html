@@ -1,9 +1,9 @@
 {% extends "study/base.html" %}
 {% block page %}
 <dl class="figures big">
-  <div><dt>Новых заявок</dt><dd>{{ applications|length }}</dd></div>
+  <div><dt>Новых заявок</dt><dd><a href="{% url 'office_applications' %}?status=new">{{ applications|length }}</a></dd></div>
   <div><dt>Вопросов без ответа</dt><dd>{{ questions }}</dd></div>
-  <div><dt>Занятий без отметок</dt><dd>{{ unmarked }}</dd></div>
+  <div><dt>Занятий без отметок</dt><dd><a href="{% url 'office_journal' %}?state=empty">{{ unmarked }}</a></dd></div>
 </dl>
 <section>
   <h2>Новые заявки</h2>
@@ -16,7 +16,7 @@
   {% if lessons %}
   <div class="days"><ul>
     {% for lesson in lessons %}
-    <li style="--cover: {{ lesson.group.course.language.color }}"><span class="time">{{ lesson.start_time|date:"H:i" }}–{{ lesson.end_time|date:"H:i" }}</span><b>{{ lesson.group }}</b><span>{{ lesson.group.teacher }}, {{ lesson.room }}</span></li>
+    <li style="--cover: {{ lesson.group.course.language.color }}"><span class="time">{{ lesson.start_time|date:"H:i" }}–{{ lesson.end_time|date:"H:i" }}</span><a href="{% url 'office_lesson' lesson.pk %}">{{ lesson.group }}</a><span>{{ lesson.group.teacher }}, {{ lesson.room }}</span></li>
     {% endfor %}
   </ul></div>
   {% else %}<p class="empty-note">Сегодня занятий нет.</p>{% endif %}
@@ -29,7 +29,7 @@
     <tbody>
       {% for group in groups %}
       <tr>
-        <td data-label="Группа"><span class="tag" style="--cover: {{ group.course.language.color }}">{{ group }}</span></td>
+        <td data-label="Группа"><a class="tag" href="{% url 'office_group' group.pk %}" style="--cover: {{ group.course.language.color }}">{{ group }}</a></td>
         <td data-label="Курс">{{ group.course }}</td>
         <td data-label="Начало">{{ group.start_date|date:"d.m.Y" }}</td>
         <td data-label="Статус">{{ group.get_status_display|lower }}</td>

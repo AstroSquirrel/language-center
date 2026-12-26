@@ -3,8 +3,8 @@
 from django import forms
 from django.utils import timezone
 
-from courses.models import Group, Language
-from study.models import Application, Enrollment
+from courses.models import Group, Language, Lesson
+from study.models import Application, Attendance, Enrollment
 
 
 def not_in_future(day):
@@ -92,3 +92,101 @@ class RejectForm(forms.Form):
         max_length=1000,
         widget=forms.Textarea(attrs={"rows": 3}),
     )
+
+
+class GroupFilterForm(forms.Form):
+    """Отбор групп."""
+
+    q = forms.CharField(
+        label="Шифр, курс или преподаватель", max_length=100, required=False
+    )
+    status = forms.ChoiceField(
+        label="Статус",
+        choices=[("", "Все"), *Group.Status.choices],
+        required=False,
+    )
+    language = forms.ModelChoiceField(
+        Language.objects.all(),
+        label="Язык",
+        required=False,
+        to_field_name="slug",
+        empty_label="Все языки",
+    )
+
+
+class JournalFilterForm(forms.Form):
+    """Отбор занятий, которые уже начались."""
+
+    group = forms.ModelChoiceField(
+        Group.objects.order_by("code"),
+        label="Группа",
+        required=False,
+        empty_label="Все группы",
+    )
+    state = forms.ChoiceField(
+        label="Отметки",
+        choices=[("", "Все занятия"), ("empty", "Только без отметок")],
+        required=False,
+    )
+    day = forms.DateField(
+        label="Дата",
+        required=False,
+        widget=forms.DateInput(attrs={"type": "date"}),
+    )
+
+
+class LessonForm(forms.ModelForm):
+    """Журнал занятия: тема, посещение и оценка каждого слушателя."""
+
+    GRADES = [("", "–"), (5, "5"), (4, "4"), (3, "3"), (2, "2")]
+
+    class Meta:
+        model = Lesson
+        fields = ["topic"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        marks = {
+            mark.enrollment_id: mark for mark in self.instance.attendance.all()
+        }
+        self.enrollments = self.instance.listeners()
+        for enrollment in self.enrollments:
+            mark = marks.get(enrollment.pk)
+            self.fields[f"present_{enrollment.pk}"] = forms.BooleanField(
+                required=False, initial=mark.is_present if mark else True
+            )
+            self.fields[f"grade_{enrollment.pk}"] = forms.TypedChoiceField(
+                choices=self.GRADES,
+                coerce=int,
+                empty_value=None,
+                required=False,
+                initial=mark.grade if mark else None,
+            )
+
+    def rows(self):
+        """Строки таблицы: слушатель и два его поля."""
+        return [
+            (item, self[f"present_{item.pk}"], self[f"grade_{item.pk}"])
+            for item in self.enrollments
+        ]
+
+    def clean(self):
+        data = super().clean()
+        for item in self.enrollments:
+            grade = f"grade_{item.pk}"
+            if data.get(grade) and not data.get(f"present_{item.pk}"):
+                self.add_error(grade, "Отсутствующему оценка не ставится.")
+        return data
+
+    def save(self, commit=True):
+        lesson = super().save(commit)
+        for item in self.enrollments:
+            Attendance.objects.update_or_create(
+                lesson=lesson,
+                enrollment=item,
+                defaults={
+                    "is_present": self.cleaned_data[f"present_{item.pk}"],
+                    "grade": self.cleaned_data[f"grade_{item.pk}"],
+                },
+            )
+        return lesson

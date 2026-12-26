@@ -179,6 +179,14 @@ class Group(models.Model):
         return self.code
 
     @property
+    def next_status(self):
+        """Статус, в который группу можно перевести дальше."""
+        return {
+            self.Status.OPEN: self.Status.ACTIVE,
+            self.Status.ACTIVE: self.Status.FINISHED,
+        }.get(self.status)
+
+    @property
     def free_seats(self):
         """Сколько мест осталось в группе."""
         taken = self.enrollments.filter(is_active=True).count()
@@ -221,6 +229,16 @@ class Lesson(models.Model):
 
     def __str__(self):
         return f"{self.group} {self.date:%d.%m.%Y} {self.start_time:%H:%M}"
+
+    def listeners(self):
+        """Договоры слушателей, которые уже учились в день занятия."""
+        return (
+            self.group.enrollments.filter(contract_date__lte=self.date)
+            .filter(Q(is_active=True) | Q(attendance__lesson=self))
+            .select_related("client")
+            .order_by("client__last_name", "client__first_name")
+            .distinct()
+        )
 
     def clean(self):
         """Аудитория, группа и преподаватель должны быть свободны."""

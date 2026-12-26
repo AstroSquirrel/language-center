@@ -1,0 +1,22 @@
+{% extends "study/base.html" %}
+{% block page %}
+{% include "office/filter.html" %}
+{% if groups %}
+<table class="stack">
+  <thead><tr><th>Группа</th><th>Курс</th><th>Преподаватель</th><th>Начало</th><th>Статус</th><th>Свободно</th></tr></thead>
+  <tbody>
+    {% for group in groups %}
+    <tr>
+      <td data-label="Группа"><a class="tag" href="{% url 'office_group' group.pk %}" style="--cover: {{ group.course.language.color }}">{{ group }}</a></td>
+      <td data-label="Курс">{{ group.course }}</td>
+      <td data-label="Преподаватель">{{ group.teacher }}</td>
+      <td data-label="Начало">{{ group.start_date|date:"d.m.Y" }}</td>
+      <td data-label="Статус">{{ group.get_status_display|lower }}</td>
+      <td data-label="Свободно">{{ group.free_seats }} из {{ group.capacity }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% include "pages.html" %}
+{% else %}<p class="empty-note">Таких групп нет.</p>{% endif %}
+{% endblock %}
