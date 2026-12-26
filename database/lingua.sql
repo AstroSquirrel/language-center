@@ -811,11 +811,16 @@ INSERT INTO public.content_feedback VALUES (3, 'Оксана', 'oksana@example.c
 -- Data for Name: content_material; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.content_material VALUES (1, 'Фразы для делового письма', 'materials/2026/12/english-b2-1.docx', '2026-12-26 05:47:14.389462+00', 4);
-INSERT INTO public.content_material VALUES (2, 'Условные предложения: таблица и примеры', 'materials/2026/12/english-b2-2.docx', '2026-12-26 05:47:14.411094+00', 4);
-INSERT INTO public.content_material VALUES (3, 'Глаголы в Perfekt', 'materials/2026/12/german-a2-3.docx', '2026-12-26 05:47:14.431245+00', 7);
-INSERT INTO public.content_material VALUES (4, 'Выражения с сослагательным наклонением', 'materials/2026/12/french-b1-4.docx', '2026-12-26 05:47:14.451232+00', 11);
-INSERT INTO public.content_material VALUES (5, 'Счётные слова', 'materials/2026/12/chinese-a2-5.docx', '2026-12-26 05:47:14.471871+00', 15);
+INSERT INTO public.content_material VALUES (1, 'Фразы для делового письма', 'materials/2026/12/english-b2-1.docx', '2026-12-26 10:18:35.981124+00', 4);
+INSERT INTO public.content_material VALUES (2, 'Условные предложения: таблица и примеры', 'materials/2026/12/english-b2-2.docx', '2026-12-26 10:18:36.004375+00', 4);
+INSERT INTO public.content_material VALUES (3, 'Глаголы в Perfekt', 'materials/2026/12/german-a2-3.docx', '2026-12-26 10:18:36.024936+00', 7);
+INSERT INTO public.content_material VALUES (4, 'Выражения с сослагательным наклонением', 'materials/2026/12/french-b1-4.docx', '2026-12-26 10:18:36.047694+00', 11);
+INSERT INTO public.content_material VALUES (5, 'Счётные слова', 'materials/2026/12/chinese-a2-5.docx', '2026-12-26 10:18:36.068373+00', 15);
+INSERT INTO public.content_material VALUES (6, 'Алфавит и правила чтения', 'materials/2026/12/english-a1-6.docx', '2026-12-26 10:18:36.089839+00', 1);
+INSERT INTO public.content_material VALUES (7, 'Глагол to be', 'materials/2026/12/english-a1-7.docx', '2026-12-26 10:18:36.11175+00', 1);
+INSERT INTO public.content_material VALUES (8, 'Предлоги с дательным падежом', 'materials/2026/12/german-a2-8.docx', '2026-12-26 10:18:36.13157+00', 7);
+INSERT INTO public.content_material VALUES (9, 'Местоимения y и en', 'materials/2026/12/french-b1-9.docx', '2026-12-26 10:18:36.153165+00', 11);
+INSERT INTO public.content_material VALUES (10, 'Приветствия и знакомство', 'materials/2026/12/spanish-a1-10.docx', '2026-12-26 10:18:36.174226+00', 12);
 
 
 --
@@ -1517,47 +1522,49 @@ INSERT INTO public.django_content_type VALUES (20, 'content', 'news');
 -- Data for Name: django_migrations; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.django_migrations VALUES (1, 'contenttypes', '0001_initial', '2026-12-26 05:47:08.710885+00');
-INSERT INTO public.django_migrations VALUES (2, 'contenttypes', '0002_remove_content_type_name', '2026-12-26 05:47:08.714924+00');
-INSERT INTO public.django_migrations VALUES (3, 'auth', '0001_initial', '2026-12-26 05:47:08.732692+00');
-INSERT INTO public.django_migrations VALUES (4, 'auth', '0002_alter_permission_name_max_length', '2026-12-26 05:47:08.736031+00');
-INSERT INTO public.django_migrations VALUES (5, 'auth', '0003_alter_user_email_max_length', '2026-12-26 05:47:08.739204+00');
-INSERT INTO public.django_migrations VALUES (6, 'auth', '0004_alter_user_username_opts', '2026-12-26 05:47:08.742703+00');
-INSERT INTO public.django_migrations VALUES (7, 'auth', '0005_alter_user_last_login_null', '2026-12-26 05:47:08.745842+00');
-INSERT INTO public.django_migrations VALUES (8, 'auth', '0006_require_contenttypes_0002', '2026-12-26 05:47:08.746746+00');
-INSERT INTO public.django_migrations VALUES (9, 'auth', '0007_alter_validators_add_error_messages', '2026-12-26 05:47:08.749447+00');
-INSERT INTO public.django_migrations VALUES (10, 'auth', '0008_alter_user_username_max_length', '2026-12-26 05:47:08.752597+00');
-INSERT INTO public.django_migrations VALUES (11, 'auth', '0009_alter_user_last_name_max_length', '2026-12-26 05:47:08.755616+00');
-INSERT INTO public.django_migrations VALUES (12, 'auth', '0010_alter_group_name_max_length', '2026-12-26 05:47:08.759314+00');
-INSERT INTO public.django_migrations VALUES (13, 'auth', '0011_update_proxy_permissions', '2026-12-26 05:47:08.762595+00');
-INSERT INTO public.django_migrations VALUES (14, 'auth', '0012_alter_user_first_name_max_length', '2026-12-26 05:47:08.765667+00');
-INSERT INTO public.django_migrations VALUES (15, 'users', '0001_initial', '2026-12-26 05:47:08.782554+00');
-INSERT INTO public.django_migrations VALUES (16, 'admin', '0001_initial', '2026-12-26 05:47:08.792464+00');
-INSERT INTO public.django_migrations VALUES (17, 'admin', '0002_logentry_remove_auto_add', '2026-12-26 05:47:08.796955+00');
-INSERT INTO public.django_migrations VALUES (18, 'admin', '0003_logentry_add_action_flag_choices', '2026-12-26 05:47:08.801294+00');
-INSERT INTO public.django_migrations VALUES (19, 'courses', '0001_initial', '2026-12-26 05:47:08.851936+00');
-INSERT INTO public.django_migrations VALUES (20, 'content', '0001_initial', '2026-12-26 05:47:08.872112+00');
-INSERT INTO public.django_migrations VALUES (21, 'courses', '0002_language_color_level_description', '2026-12-26 05:47:08.879047+00');
-INSERT INTO public.django_migrations VALUES (22, 'sessions', '0001_initial', '2026-12-26 05:47:08.884158+00');
-INSERT INTO public.django_migrations VALUES (23, 'study', '0001_initial', '2026-12-26 05:47:08.960555+00');
-INSERT INTO public.django_migrations VALUES (24, 'study', '0002_application_cancelled', '2026-12-26 05:47:08.969436+00');
-INSERT INTO public.django_migrations VALUES (25, 'study', '0003_application_enrollment', '2026-12-26 05:47:08.983506+00');
-INSERT INTO public.django_migrations VALUES (26, 'study', '0004_enrollment_client_role', '2026-12-26 05:47:08.994373+00');
-INSERT INTO public.django_migrations VALUES (27, 'users', '0002_unique_email', '2026-12-26 05:47:09.013898+00');
+INSERT INTO public.django_migrations VALUES (1, 'contenttypes', '0001_initial', '2026-12-26 10:18:28.289061+00');
+INSERT INTO public.django_migrations VALUES (2, 'contenttypes', '0002_remove_content_type_name', '2026-12-26 10:18:28.294507+00');
+INSERT INTO public.django_migrations VALUES (3, 'auth', '0001_initial', '2026-12-26 10:18:28.325421+00');
+INSERT INTO public.django_migrations VALUES (4, 'auth', '0002_alter_permission_name_max_length', '2026-12-26 10:18:28.330804+00');
+INSERT INTO public.django_migrations VALUES (5, 'auth', '0003_alter_user_email_max_length', '2026-12-26 10:18:28.335063+00');
+INSERT INTO public.django_migrations VALUES (6, 'auth', '0004_alter_user_username_opts', '2026-12-26 10:18:28.340314+00');
+INSERT INTO public.django_migrations VALUES (7, 'auth', '0005_alter_user_last_login_null', '2026-12-26 10:18:28.345023+00');
+INSERT INTO public.django_migrations VALUES (8, 'auth', '0006_require_contenttypes_0002', '2026-12-26 10:18:28.34692+00');
+INSERT INTO public.django_migrations VALUES (9, 'auth', '0007_alter_validators_add_error_messages', '2026-12-26 10:18:28.350924+00');
+INSERT INTO public.django_migrations VALUES (10, 'auth', '0008_alter_user_username_max_length', '2026-12-26 10:18:28.355736+00');
+INSERT INTO public.django_migrations VALUES (11, 'auth', '0009_alter_user_last_name_max_length', '2026-12-26 10:18:28.359686+00');
+INSERT INTO public.django_migrations VALUES (12, 'auth', '0010_alter_group_name_max_length', '2026-12-26 10:18:28.36572+00');
+INSERT INTO public.django_migrations VALUES (13, 'auth', '0011_update_proxy_permissions', '2026-12-26 10:18:28.369613+00');
+INSERT INTO public.django_migrations VALUES (14, 'auth', '0012_alter_user_first_name_max_length', '2026-12-26 10:18:28.380636+00');
+INSERT INTO public.django_migrations VALUES (15, 'users', '0001_initial', '2026-12-26 10:18:28.413704+00');
+INSERT INTO public.django_migrations VALUES (16, 'admin', '0001_initial', '2026-12-26 10:18:28.429702+00');
+INSERT INTO public.django_migrations VALUES (17, 'admin', '0002_logentry_remove_auto_add', '2026-12-26 10:18:28.435217+00');
+INSERT INTO public.django_migrations VALUES (18, 'admin', '0003_logentry_add_action_flag_choices', '2026-12-26 10:18:28.441159+00');
+INSERT INTO public.django_migrations VALUES (19, 'courses', '0001_initial', '2026-12-26 10:18:28.513217+00');
+INSERT INTO public.django_migrations VALUES (20, 'content', '0001_initial', '2026-12-26 10:18:28.542359+00');
+INSERT INTO public.django_migrations VALUES (21, 'content', '0002_file_checks', '2026-12-26 10:18:28.546683+00');
+INSERT INTO public.django_migrations VALUES (22, 'courses', '0002_language_color_level_description', '2026-12-26 10:18:28.55808+00');
+INSERT INTO public.django_migrations VALUES (23, 'courses', '0003_file_checks', '2026-12-26 10:18:28.562659+00');
+INSERT INTO public.django_migrations VALUES (24, 'sessions', '0001_initial', '2026-12-26 10:18:28.572607+00');
+INSERT INTO public.django_migrations VALUES (25, 'study', '0001_initial', '2026-12-26 10:18:28.687736+00');
+INSERT INTO public.django_migrations VALUES (26, 'study', '0002_application_cancelled', '2026-12-26 10:18:28.696898+00');
+INSERT INTO public.django_migrations VALUES (27, 'study', '0003_application_enrollment', '2026-12-26 10:18:28.712315+00');
+INSERT INTO public.django_migrations VALUES (28, 'study', '0004_enrollment_client_role', '2026-12-26 10:18:28.725365+00');
+INSERT INTO public.django_migrations VALUES (29, 'users', '0002_unique_email', '2026-12-26 10:18:28.742351+00');
 
 
 --
 -- Data for Name: study_application; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.study_application VALUES (1, 'Удобно вечером после 17:00.', 'approved', 'Зачислили вас в группу EN-B2-1, занятия по пн и ср.', '2026-09-18 08:20:00+00', '2026-12-26 05:47:14.33923+00', 1, 4, 13, 1);
-INSERT INTO public.study_application VALUES (2, 'Могу заниматься только утром.', 'rejected', 'Утренней группы китайского не будет. Есть вечерняя.', '2026-12-09 08:20:00+00', '2026-12-26 05:47:14.343069+00', 1, 14, 13, NULL);
-INSERT INTO public.study_application VALUES (3, 'Удобно по субботам.', 'new', '', '2026-12-23 08:20:00+00', '2026-12-26 05:47:14.346912+00', 1, 12, NULL, NULL);
-INSERT INTO public.study_application VALUES (4, '', 'new', '', '2026-12-24 08:20:00+00', '2026-12-26 05:47:14.351072+00', 4, 6, NULL, NULL);
-INSERT INTO public.study_application VALUES (5, 'Учила испанский два года назад.', 'in_work', '', '2026-12-22 08:20:00+00', '2026-12-26 05:47:14.355335+00', 11, 13, 13, NULL);
-INSERT INTO public.study_application VALUES (6, 'Подойдёт любая вечерняя группа.', 'new', '', '2026-12-24 08:20:00+00', '2026-12-26 05:47:14.35851+00', 10, 3, NULL, NULL);
-INSERT INTO public.study_application VALUES (7, '', 'in_work', '', '2026-12-21 08:20:00+00', '2026-12-26 05:47:14.361597+00', 7, 10, 13, NULL);
-INSERT INTO public.study_application VALUES (8, '', 'approved', 'Вы зачислены в группу ES-A1-2.', '2026-12-19 08:20:00+00', '2026-12-26 05:47:14.365112+00', 2, 12, 13, 21);
+INSERT INTO public.study_application VALUES (1, 'Удобно вечером после 17:00.', 'approved', 'Зачислили вас в группу EN-B2-1, занятия по пн и ср.', '2026-09-18 08:20:00+00', '2026-12-26 10:18:35.919536+00', 1, 4, 13, 1);
+INSERT INTO public.study_application VALUES (2, 'Могу заниматься только утром.', 'rejected', 'Утренней группы китайского не будет. Есть вечерняя.', '2026-12-09 08:20:00+00', '2026-12-26 10:18:35.925442+00', 1, 14, 13, NULL);
+INSERT INTO public.study_application VALUES (3, 'Удобно по субботам.', 'new', '', '2026-12-23 08:20:00+00', '2026-12-26 10:18:35.93011+00', 1, 12, NULL, NULL);
+INSERT INTO public.study_application VALUES (4, '', 'new', '', '2026-12-24 08:20:00+00', '2026-12-26 10:18:35.935318+00', 4, 6, NULL, NULL);
+INSERT INTO public.study_application VALUES (5, 'Учила испанский два года назад.', 'in_work', '', '2026-12-22 08:20:00+00', '2026-12-26 10:18:35.939944+00', 11, 13, 13, NULL);
+INSERT INTO public.study_application VALUES (6, 'Подойдёт любая вечерняя группа.', 'new', '', '2026-12-24 08:20:00+00', '2026-12-26 10:18:35.944856+00', 10, 3, NULL, NULL);
+INSERT INTO public.study_application VALUES (7, '', 'in_work', '', '2026-12-21 08:20:00+00', '2026-12-26 10:18:35.948904+00', 7, 10, 13, NULL);
+INSERT INTO public.study_application VALUES (8, '', 'approved', 'Вы зачислены в группу ES-A1-2.', '2026-12-19 08:20:00+00', '2026-12-26 10:18:35.954178+00', 2, 12, 13, 21);
 
 
 --
@@ -2064,20 +2071,20 @@ INSERT INTO public.study_payment VALUES (40, 19800.00, 'card', '2026-12-21', 22)
 -- Data for Name: users_user; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.users_user VALUES (13, '!yZ7w0QJx5sCQc1CoSBVZoFxqqGx3UPjihGAB9KU6', NULL, false, 'manager', 'Наталья', 'Орлова', 'manager@example.com', false, true, '2026-12-26 05:47:11.960519+00', 'manager', 'Борисовна', '+79120000021', NULL);
-INSERT INTO public.users_user VALUES (11, '!bQt3tANtFQFd4Wvvvbfdf5XlGdShejRrlYjcg6Hh', NULL, false, 'panina', 'Юлия', 'Панина', 'panina@example.com', false, true, '2026-12-26 05:47:11.956855+00', 'client', 'Викторовна', '+79120000011', NULL);
-INSERT INTO public.users_user VALUES (12, '!e1qFP9KKczfZ2d4OptkazikAukAkDeTm7s9dsByJ', NULL, false, 'ryabov', 'Тимур', 'Рябов', 'ryabov@example.com', false, true, '2026-12-26 05:47:11.958733+00', 'client', 'Ильич', '+79120000012', NULL);
-INSERT INTO public.users_user VALUES (1, '!bKUQt0NuQ3lZuUVFgjCWTkxK96oTHHK9HlNUMQlN', NULL, false, 'client', 'Анна', 'Соколова', 'client@example.com', false, true, '2026-12-26 05:47:11.93506+00', 'client', 'Игоревна', '+79120000001', NULL);
-INSERT INTO public.users_user VALUES (2, '!EMU8qDLZhSeinwuElx8bAbxPoJolkU6wCgzqJjyV', NULL, false, 'belyaev', 'Кирилл', 'Беляев', 'belyaev@example.com', false, true, '2026-12-26 05:47:11.937805+00', 'client', 'Олегович', '+79120000002', NULL);
-INSERT INTO public.users_user VALUES (3, '!YYAZRjA1KBfodw3svI1xAf3AiuMBNg3QGkiZL0MH', NULL, false, 'vlasova', 'Мария', 'Власова', 'vlasova@example.com', false, true, '2026-12-26 05:47:11.939841+00', 'client', 'Андреевна', '+79120000003', NULL);
-INSERT INTO public.users_user VALUES (4, '!XlMwHmceRs84LnDTpLvnqkP2CyLAUEg7fA8il6nP', NULL, false, 'grachev', 'Илья', 'Грачёв', 'grachev@example.com', false, true, '2026-12-26 05:47:11.941998+00', 'client', 'Денисович', '+79120000004', NULL);
-INSERT INTO public.users_user VALUES (5, '!etOiY7WsguVnSBbgd72KoQnLMI6zrF0c92hoxsUq', NULL, false, 'dyomina', 'Полина', 'Дёмина', 'dyomina@example.com', false, true, '2026-12-26 05:47:11.944169+00', 'client', 'Сергеевна', '+79120000005', NULL);
-INSERT INTO public.users_user VALUES (6, '!GZb4Co1kTvZ2uSG6hCDBYxkCXD5HksdiSKjBEjfw', NULL, false, 'zhukov', 'Артур', 'Жуков', 'zhukov@example.com', false, true, '2026-12-26 05:47:11.946285+00', 'client', 'Маратович', '+79120000006', NULL);
-INSERT INTO public.users_user VALUES (7, '!tBI9r73umjHfXGyYovm3lwt1YUzWrnkZ9QABS80S', NULL, false, 'ivashova', 'Ксения', 'Ивашова', 'ivashova@example.com', false, true, '2026-12-26 05:47:11.94862+00', 'client', 'Павловна', '+79120000007', NULL);
-INSERT INTO public.users_user VALUES (8, '!XalHaH351go7z9EEDtoNDQDyNBpWimnJPPSwufej', NULL, false, 'kotov', 'Никита', 'Котов', 'kotov@example.com', false, true, '2026-12-26 05:47:11.950707+00', 'client', 'Романович', '+79120000008', NULL);
-INSERT INTO public.users_user VALUES (14, '!4xHI29xbScLYzujLHinooUU5vKP6GGddOMpvA9Od', NULL, true, 'admin', 'Виктор', 'Куксгаузен', 'admin@example.com', true, true, '2026-12-26 05:47:11.962384+00', 'admin', 'Викторович', '+79120000022', NULL);
-INSERT INTO public.users_user VALUES (9, '!lgdtrawS1xyL0RSA3TVn78NtEGT3g9a8ZjnCHS8D', NULL, false, 'lisina', 'Вера', 'Лисина', 'lisina@example.com', false, true, '2026-12-26 05:47:11.952903+00', 'client', 'Николаевна', '+79120000009', NULL);
-INSERT INTO public.users_user VALUES (10, '!1Pl7uh46yg93au4fheVrMjebdNlZLQARsCSHFwGR', NULL, false, 'morozov', 'Глеб', 'Морозов', 'morozov@example.com', false, true, '2026-12-26 05:47:11.955031+00', 'client', 'Алексеевич', '+79120000010', NULL);
+INSERT INTO public.users_user VALUES (13, '!ueqPXrZlPANjniWcQmG4Upr5ZEJm1YWgLv1TjIzQ', NULL, false, 'manager', 'Наталья', 'Орлова', 'manager@example.com', false, true, '2026-12-26 10:18:33.299909+00', 'manager', 'Борисовна', '+79120000021', NULL);
+INSERT INTO public.users_user VALUES (11, '!3AoXTUpTwyUEWIQf8RmCP8pj1a0U4PnZWLgfYklm', NULL, false, 'panina', 'Юлия', 'Панина', 'panina@example.com', false, true, '2026-12-26 10:18:33.293697+00', 'client', 'Викторовна', '+79120000011', NULL);
+INSERT INTO public.users_user VALUES (12, '!4uZu6tPK0cRMdBkrezXIxJibSlUYTFrUP85beLjz', NULL, false, 'ryabov', 'Тимур', 'Рябов', 'ryabov@example.com', false, true, '2026-12-26 10:18:33.296664+00', 'client', 'Ильич', '+79120000012', NULL);
+INSERT INTO public.users_user VALUES (1, '!8Tv6SfQJeAKDiDrSC5aP3luzQwLiy9GO2EOSBfwL', NULL, false, 'client', 'Анна', 'Соколова', 'client@example.com', false, true, '2026-12-26 10:18:33.259023+00', 'client', 'Игоревна', '+79120000001', NULL);
+INSERT INTO public.users_user VALUES (2, '!BdPY9gV0ma1UQfYPcp8vuUgEMO4gjbvmdZ4ljSec', NULL, false, 'belyaev', 'Кирилл', 'Беляев', 'belyaev@example.com', false, true, '2026-12-26 10:18:33.263663+00', 'client', 'Олегович', '+79120000002', NULL);
+INSERT INTO public.users_user VALUES (3, '!zK094HYgG7z16CsCeky2tcqptDXORUr4wuoilqdh', NULL, false, 'vlasova', 'Мария', 'Власова', 'vlasova@example.com', false, true, '2026-12-26 10:18:33.266862+00', 'client', 'Андреевна', '+79120000003', NULL);
+INSERT INTO public.users_user VALUES (4, '!HgLL9L9kjq4zeNBog0rrwxZyZXBmXAhXB8dQDg4u', NULL, false, 'grachev', 'Илья', 'Грачёв', 'grachev@example.com', false, true, '2026-12-26 10:18:33.271341+00', 'client', 'Денисович', '+79120000004', NULL);
+INSERT INTO public.users_user VALUES (5, '!j3b91vOtYpJ0hbGXOjutQpWZOJmNF4OFAyZx10RT', NULL, false, 'dyomina', 'Полина', 'Дёмина', 'dyomina@example.com', false, true, '2026-12-26 10:18:33.275742+00', 'client', 'Сергеевна', '+79120000005', NULL);
+INSERT INTO public.users_user VALUES (6, '!FP9jQ5xOVIzZBhM8lpICQrReQWIzVmahdmPJdWZK', NULL, false, 'zhukov', 'Артур', 'Жуков', 'zhukov@example.com', false, true, '2026-12-26 10:18:33.278526+00', 'client', 'Маратович', '+79120000006', NULL);
+INSERT INTO public.users_user VALUES (7, '!Ze2bJLAO2pjrV4Uc9cfbWpvhBTXm1mGqdxYaZL8t', NULL, false, 'ivashova', 'Ксения', 'Ивашова', 'ivashova@example.com', false, true, '2026-12-26 10:18:33.281405+00', 'client', 'Павловна', '+79120000007', NULL);
+INSERT INTO public.users_user VALUES (8, '!xCvgALBjSFqR7uorPqVCMORgVoMjqMYAElDLvm1C', NULL, false, 'kotov', 'Никита', 'Котов', 'kotov@example.com', false, true, '2026-12-26 10:18:33.284129+00', 'client', 'Романович', '+79120000008', NULL);
+INSERT INTO public.users_user VALUES (14, '!6Kf14olqwKlWK12vWj8tfeAXme2pHLrEJ3fGGs74', NULL, true, 'admin', 'Виктор', 'Куксгаузен', 'admin@example.com', true, true, '2026-12-26 10:18:33.30329+00', 'admin', 'Викторович', '+79120000022', NULL);
+INSERT INTO public.users_user VALUES (9, '!LNmr99xZR7rpwafmSYqVWKd78jTZKGXPw488sFv5', NULL, false, 'lisina', 'Вера', 'Лисина', 'lisina@example.com', false, true, '2026-12-26 10:18:33.287463+00', 'client', 'Николаевна', '+79120000009', NULL);
+INSERT INTO public.users_user VALUES (10, '!MeL6cqtMbzxb79XUe3bJqGlNN8sYwlA9PGCNGv61', NULL, false, 'morozov', 'Глеб', 'Морозов', 'morozov@example.com', false, true, '2026-12-26 10:18:33.29056+00', 'client', 'Алексеевич', '+79120000010', NULL);
 
 
 --
@@ -2124,7 +2131,7 @@ SELECT pg_catalog.setval('public.content_feedback_id_seq', 3, true);
 -- Name: content_material_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.content_material_id_seq', 5, true);
+SELECT pg_catalog.setval('public.content_material_id_seq', 10, true);
 
 
 --
@@ -2208,7 +2215,7 @@ SELECT pg_catalog.setval('public.django_content_type_id_seq', 20, true);
 -- Name: django_migrations_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.django_migrations_id_seq', 27, true);
+SELECT pg_catalog.setval('public.django_migrations_id_seq', 29, true);
 
 
 --
