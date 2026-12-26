@@ -7,6 +7,7 @@ from django.urls import include, path
 
 from content import views as content
 from courses import views as courses
+from office.views import ContractDocumentView
 from study import views as study
 from users import views as users
 
@@ -80,6 +81,11 @@ urlpatterns = [
         name="material",
     ),
     path("office/", include("office.urls")),
+    path(
+        "contracts/<int:pk>/word/",
+        ContractDocumentView.as_view(),
+        name="contract_word",
+    ),
     info("about/", "about", "О курсах"),
     info("enroll/", "enroll", "Как записаться"),
     info("faq/", "faq", "Вопросы и ответы"),

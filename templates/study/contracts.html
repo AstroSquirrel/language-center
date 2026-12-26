@@ -11,6 +11,7 @@
     <div><dt>Оплачено</dt><dd>{{ item.paid|floatformat:"-2"|intcomma }} ₽</dd></div>
     <div><dt>Осталось</dt><dd><b>{{ item.debt|floatformat:"-2"|intcomma }} ₽</b></dd></div>
   </dl>
+  <p class="downloads"><a href="{% url 'contract_word' item.pk %}">Скачать договор в Word</a></p>
   {% if item.payments.all %}
   <table>
     <thead><tr><th>Дата оплаты</th><th>Способ</th><th class="number">Сумма</th></tr></thead>

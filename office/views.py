@@ -3,7 +3,6 @@
 from decimal import Decimal
 
 from django.contrib import messages
-from django.contrib.humanize.templatetags.humanize import intcomma
 from django.db import IntegrityError, transaction
 from django.db.models import Avg, Count, F, Q, Sum
 from django.db.models.functions import Coalesce
@@ -16,6 +15,7 @@ from django.views.generic import (
     ListView,
     TemplateView,
     UpdateView,
+    View,
 )
 
 from config.pages import FormErrorMixin, PageMixin
@@ -25,6 +25,7 @@ from study.models import Application, Enrollment, locked
 from users.access import RoleRequiredMixin
 from users.models import User
 
+from .documents import contract_document, download, group_document, rubles
 from .forms import (
     ApplicationFilterForm,
     ClientFilterForm,
@@ -64,11 +65,6 @@ class FilteredList(OfficePage, ListView):
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(form=self.form, **kwargs)
-
-
-def rubles(amount):
-    """Сумма для сообщения: 1 500 ₽ или 1 500,50 ₽."""
-    return f"{intcomma(floatformat(amount, -2))} ₽"
 
 
 def search_client(text, path="client__"):
@@ -270,6 +266,19 @@ class GroupsView(FilteredList):
         return items
 
 
+def group_members(group):
+    """Договоры группы с посещаемостью и средней оценкой."""
+    return (
+        group.enrollments.select_related("client")
+        .annotate(
+            total=Count("attendance"),
+            visited=Count("attendance", filter=Q(attendance__is_present=True)),
+            average=Avg("attendance__grade"),
+        )
+        .order_by("-is_active", "client__last_name", "client__first_name")
+    )
+
+
 class GroupView(OfficePage, DetailView):
     """Состав группы, занятия и перевод на следующий этап."""
 
@@ -285,15 +294,7 @@ class GroupView(OfficePage, DetailView):
         lessons = group.lessons.annotate(marked=Count("attendance"))
         today = timezone.localdate()
         return super().get_context_data(
-            enrollments=group.enrollments.select_related("client")
-            .annotate(
-                total=Count("attendance"),
-                visited=Count(
-                    "attendance", filter=Q(attendance__is_present=True)
-                ),
-                average=Avg("attendance__grade"),
-            )
-            .order_by("-is_active", "client__last_name"),
+            enrollments=group_members(group),
             past=lessons.filter(date__lte=today).order_by("-date")[:5],
             future=lessons.filter(date__gt=today).select_related("room")[:5],
             next_status=group.next_status and group.next_status.label.lower(),
@@ -317,6 +318,17 @@ class GroupView(OfficePage, DetailView):
         label = group.get_status_display().lower()
         messages.success(request, f"Группа {group}: {label}.")
         return redirect("office_group", pk)
+
+
+class GroupDocumentView(RoleRequiredMixin, View):
+    """Ведомость группы в формате Word."""
+
+    roles = [User.Role.MANAGER]
+
+    def get(self, request, pk):
+        group = get_object_or_404(Group, pk=pk)
+        document = group_document(group, group_members(group))
+        return download(document, f"Ведомость {group}.docx")
 
 
 class JournalView(FilteredList):
@@ -492,6 +504,19 @@ class ContractView(OfficePage, DetailView):
                 return redirect("office_contract", pk)
         messages.error(request, "Оплата не принята. Проверьте поля.")
         return self.render_to_response(self.get_context_data(form=form))
+
+
+class ContractDocumentView(RoleRequiredMixin, View):
+    """Договор в Word. Слушателю доступны только его договоры."""
+
+    roles = [User.Role.MANAGER, User.Role.CLIENT]
+
+    def get(self, request, pk):
+        contracts = Enrollment.objects.all()
+        if request.user.is_client:
+            contracts = request.user.enrollments.all()
+        contract = get_object_or_404(contracts, pk=pk)
+        return download(contract_document(contract), f"{contract}.docx")
 
 
 class QuestionsView(FilteredList):

@@ -1,9 +1,11 @@
 """Проверки кабинета менеджера."""
 
 from datetime import date
+from io import BytesIO
 from unittest import mock
 
 from django.urls import reverse
+from docx import Document
 
 from config.testing import DemoDataTestCase
 from content.models import Feedback
@@ -236,3 +238,34 @@ class OfficeTests(DemoDataTestCase):
             with self.subTest(page=page):
                 self.assertEqual(self.client.get(page).status_code, 403)
                 self.assertEqual(self.client.post(page).status_code, 403)
+
+    def word_text(self, address):
+        """Весь текст скачанного документа Word, включая таблицы."""
+        answer = self.client.get(address)
+        self.assertEqual(answer.status_code, 200)
+        document = Document(BytesIO(b"".join(answer.streaming_content)))
+        lines = [item.text for item in document.paragraphs]
+        for table in document.tables:
+            lines += [cell.text for row in table.rows for cell in row.cells]
+        return "\n".join(lines)
+
+    def test_contract_in_word(self):
+        contract = Enrollment.objects.get(contract_number="ИЯ-2026-001")
+        address = reverse("contract_word", args=[contract.pk])
+        text = self.word_text(address)
+        for part in ("Соколова Анна Игоревна", "EN-B2-1", "5 октября 2026 г."):
+            self.assertIn(part, text)
+        self.assertNotIn("None", text)
+        self.client.force_login(contract.client)
+        self.assertEqual(self.word_text(address), text)
+        # Другой слушатель и администратор договор не получат
+        for username, status in (("belyaev", 404), ("admin", 403)):
+            self.client.force_login(User.objects.get(username=username))
+            self.assertEqual(self.client.get(address).status_code, status)
+
+    def test_group_in_word(self):
+        group = Group.objects.get(code="EN-B2-1")
+        address = reverse("office_group_word", args=[group.pk])
+        text = self.word_text(address)
+        for item in group.enrollments.all():
+            self.assertIn(item.client.full_name, text)

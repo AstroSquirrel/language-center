@@ -18,6 +18,11 @@ urlpatterns = [
     ),
     path("groups/", views.GroupsView.as_view(), name="office_groups"),
     path("groups/<int:pk>/", views.GroupView.as_view(), name="office_group"),
+    path(
+        "groups/<int:pk>/word/",
+        views.GroupDocumentView.as_view(),
+        name="office_group_word",
+    ),
     path("journal/", views.JournalView.as_view(), name="office_journal"),
     path(
         "journal/<int:pk>/", views.LessonView.as_view(), name="office_lesson"
