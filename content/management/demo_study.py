@@ -91,7 +91,9 @@ def load(stdout):
     clients = {row[0]: make_user(*row, User.Role.CLIENT) for row in CLIENTS}
     staff = {row[0]: make_user(*row) for row in STAFF}
     for user in (clients["client"], *staff.values()):
-        if not user.check_password(password):  # иначе всех выкинет с сайта
+        # Смена пароля завершает открытые сеансы пользователя,
+        # поэтому тот же самый пароль повторно не записывается
+        if not user.check_password(password):
             user.set_password(password)
             user.save()
     make_enrollments(clients)

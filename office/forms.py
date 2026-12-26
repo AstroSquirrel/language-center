@@ -96,8 +96,6 @@ class RejectForm(forms.Form):
 
 
 class GroupFilterForm(forms.Form):
-    """Отбор групп."""
-
     q = forms.CharField(
         label="Шифр, курс или преподаватель", max_length=100, required=False
     )
@@ -194,8 +192,6 @@ class LessonForm(forms.ModelForm):
 
 
 class ClientFilterForm(forms.Form):
-    """Поиск слушателей."""
-
     q = forms.CharField(
         label="ФИО, телефон или почта", max_length=100, required=False
     )
@@ -211,8 +207,6 @@ class ClientFilterForm(forms.Form):
 
 
 class ContractFilterForm(forms.Form):
-    """Отбор договоров."""
-
     q = forms.CharField(
         label="Слушатель или номер договора", max_length=100, required=False
     )
@@ -230,8 +224,6 @@ class ContractFilterForm(forms.Form):
 
 
 class PaymentForm(forms.ModelForm):
-    """Новая оплата по договору."""
-
     class Meta:
         model = Payment
         fields = ["amount", "method", "paid_at"]
@@ -251,8 +243,6 @@ class PaymentForm(forms.ModelForm):
 
 
 class QuestionFilterForm(forms.Form):
-    """Отбор вопросов с сайта."""
-
     q = forms.CharField(
         label="Имя, почта или текст", max_length=100, required=False
     )
@@ -264,8 +254,6 @@ class QuestionFilterForm(forms.Form):
 
 
 class MaterialFilterForm(forms.Form):
-    """Отбор учебных материалов."""
-
     q = forms.CharField(label="Название", max_length=100, required=False)
     course = forms.ModelChoiceField(
         Course.objects.all(),
@@ -276,8 +264,6 @@ class MaterialFilterForm(forms.Form):
 
 
 class MaterialForm(forms.ModelForm):
-    """Загрузка файла с компьютера."""
-
     class Meta:
         model = Material
         fields = ["course", "title", "file"]

@@ -91,7 +91,6 @@ def add_table(document, header, rows, widths):
 
 
 def contract_document(contract):
-    """Договор на обучение слушателя."""
     client, group = contract.client, contract.group
     course = group.course
     last = group.lessons.order_by("date").last()

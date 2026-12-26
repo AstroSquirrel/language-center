@@ -16,7 +16,6 @@ from .models import Course, Group, Language, Lesson, Level, Teacher
 
 
 def open_groups():
-    """Группы, в которые идёт набор."""
     return Group.objects.filter(
         status=Group.Status.OPEN, course__is_active=True
     ).select_related("course__language", "course__level", "teacher")
@@ -54,8 +53,6 @@ class HomeView(PageMixin, TemplateView):
 
 
 class LanguageListView(PageMixin, ListView):
-    """Список языков с числом курсов."""
-
     template_name = "courses/language_list.html"
     title = "Языки"
     context_object_name = "languages"
@@ -66,8 +63,6 @@ class LanguageListView(PageMixin, ListView):
 
 
 class LanguageView(PageMixin, DetailView):
-    """Страница языка: курсы и преподаватели."""
-
     model = Language
     template_name = "courses/language.html"
     parents = [("Языки", "languages")]
@@ -84,8 +79,6 @@ class LanguageView(PageMixin, DetailView):
 
 
 class LevelListView(PageMixin, ListView):
-    """Описание уровней владения языком."""
-
     template_name = "courses/level_list.html"
     title = "Уровни"
     context_object_name = "levels"
@@ -151,8 +144,6 @@ class CourseView(PageMixin, DetailView):
 
 
 class GroupListView(PageMixin, ListView):
-    """Группы, в которые открыт набор."""
-
     template_name = "courses/group_list.html"
     title = "Набор в группы"
     context_object_name = "groups"
@@ -162,8 +153,6 @@ class GroupListView(PageMixin, ListView):
 
 
 class PriceListView(PageMixin, ListView):
-    """Стоимость обучения по всем курсам."""
-
     template_name = "courses/price_list.html"
     title = "Стоимость"
     context_object_name = "courses"
@@ -173,8 +162,6 @@ class PriceListView(PageMixin, ListView):
 
 
 class TeacherListView(PageMixin, ListView):
-    """Список преподавателей."""
-
     template_name = "courses/teacher_list.html"
     title = "Преподаватели"
     context_object_name = "teachers"
@@ -182,8 +169,6 @@ class TeacherListView(PageMixin, ListView):
 
 
 class TeacherView(PageMixin, DetailView):
-    """Страница преподавателя и его группы."""
-
     model = Teacher
     template_name = "courses/teacher.html"
     parents = [("Преподаватели", "teachers")]

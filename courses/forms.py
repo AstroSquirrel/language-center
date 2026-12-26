@@ -31,8 +31,6 @@ class CourseFilterForm(forms.Form):
 
 
 class ScheduleFilterForm(forms.Form):
-    """Отбор занятий в расписании."""
-
     language = forms.ModelChoiceField(
         Language.objects.all(),
         label="Язык",

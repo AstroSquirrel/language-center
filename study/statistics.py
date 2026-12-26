@@ -68,7 +68,6 @@ def in_period(field, start, end):
 
 
 def report(start=None, end=None):
-    """Данные страницы статистики."""
     contracts = Enrollment.objects.filter(
         in_period("contract_date", start, end)
     )

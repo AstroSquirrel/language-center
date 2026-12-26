@@ -59,7 +59,6 @@ class User(AbstractUser):
 
     @property
     def is_client(self):
-        """Слушатель курсов."""
         return self.role == self.Role.CLIENT
 
     @property

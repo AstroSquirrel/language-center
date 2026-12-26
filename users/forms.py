@@ -37,8 +37,6 @@ class PersonalDataMixin:
 
 
 class LoginForm(AuthenticationForm):
-    """Вход по логину и паролю."""
-
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["username"].label = "Логин"
@@ -86,8 +84,6 @@ class RegisterForm(PersonalDataMixin, UserCreationForm):
 
 
 class ProfileForm(PersonalDataMixin, forms.ModelForm):
-    """Личные данные в кабинете."""
-
     last_name = forms.CharField(label="Фамилия", max_length=150)
     first_name = forms.CharField(label="Имя", max_length=150)
     email = forms.EmailField(label="Электронная почта")

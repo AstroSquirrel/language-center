@@ -16,8 +16,6 @@ MATERIAL_TYPES = ["pdf", "docx", "xlsx", "pptx", "mp3"]
 
 
 class News(models.Model):
-    """Новость на сайте центра."""
-
     title = models.CharField("заголовок", max_length=200)
     slug = models.SlugField("адрес страницы", unique=True)
     text = models.TextField("текст")

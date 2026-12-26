@@ -130,7 +130,6 @@ def contracts_book(contracts):
 
 
 def clients_book(clients):
-    """Список слушателей с контактами."""
     book = new_book()
     add_sheet(
         book,

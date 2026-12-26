@@ -83,8 +83,6 @@ class AccountView(ClientPage, TemplateView):
 
 
 class ApplicationListView(ClientPage, ListView):
-    """Все заявки слушателя."""
-
     template_name = "study/applications.html"
     title = "Мои заявки"
     context_object_name = "applications"
@@ -166,8 +164,6 @@ class MyScheduleView(ClientPage, ScheduleView):
 
 
 class ProgressView(ClientPage, ListView):
-    """Посещаемость и оценки по каждой группе."""
-
     template_name = "study/progress.html"
     title = "Посещаемость и оценки"
     context_object_name = "enrollments"
@@ -193,8 +189,6 @@ class ProgressView(ClientPage, ListView):
 
 
 class ContractListView(ClientPage, ListView):
-    """Договоры и оплаты."""
-
     template_name = "study/contracts.html"
     title = "Договоры и оплаты"
     context_object_name = "enrollments"
@@ -206,8 +200,6 @@ class ContractListView(ClientPage, ListView):
 
 
 class MaterialListView(ClientPage, ListView):
-    """Учебные материалы курсов слушателя."""
-
     template_name = "study/materials.html"
     title = "Учебные материалы"
     context_object_name = "materials"

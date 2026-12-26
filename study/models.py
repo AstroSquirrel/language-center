@@ -197,20 +197,16 @@ class Enrollment(models.Model):
 
     @property
     def paid(self):
-        """Сумма всех оплат по договору."""
         return self.payments.aggregate(total=Sum("amount"))[
             "total"
         ] or Decimal("0")
 
     @property
     def debt(self):
-        """Остаток к оплате."""
         return self.price - self.paid
 
 
 class Attendance(models.Model):
-    """Отметка о посещении занятия и оценка."""
-
     lesson = models.ForeignKey(
         Lesson,
         on_delete=models.CASCADE,
@@ -257,8 +253,6 @@ class Attendance(models.Model):
 
 
 class Payment(models.Model):
-    """Оплата по договору."""
-
     class Method(models.TextChoices):
         CASH = "cash", "Наличные"
         CARD = "card", "Банковская карта"

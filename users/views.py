@@ -109,8 +109,6 @@ class ProfileView(LoginRequiredMixin, AccountCrumbsMixin, UpdateView):
 
 
 class PasswordView(AccountCrumbsMixin, auth.PasswordChangeView):
-    """Смена пароля."""
-
     template_name = "users/password.html"
     title = "Смена пароля"
     parents = [("Личные данные", "profile")]

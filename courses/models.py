@@ -14,8 +14,6 @@ from content.validators import MaxSize
 
 
 class Language(models.Model):
-    """Иностранный язык, который преподаётся в центре."""
-
     name = models.CharField("название", max_length=50, unique=True)
     slug = models.SlugField("адрес страницы", unique=True)
     description = models.TextField("описание", blank=True)
@@ -98,13 +96,10 @@ class Course(models.Model):
 
     @property
     def hour_price(self):
-        """Стоимость одного академического часа."""
         return self.price / self.hours
 
 
 class Teacher(models.Model):
-    """Преподаватель центра."""
-
     full_name = models.CharField("ФИО", max_length=150)
     languages = models.ManyToManyField(
         Language, related_name="teachers", verbose_name="языки"
@@ -140,8 +135,6 @@ class Teacher(models.Model):
 
 
 class Room(models.Model):
-    """Учебная аудитория."""
-
     number = models.CharField("номер", max_length=10, unique=True)
     seats = models.PositiveSmallIntegerField(
         "мест", validators=[MinValueValidator(1)]
@@ -203,14 +196,11 @@ class Group(models.Model):
 
     @property
     def free_seats(self):
-        """Сколько мест осталось в группе."""
         taken = self.enrollments.filter(is_active=True).count()
         return max(self.capacity - taken, 0)
 
 
 class Lesson(models.Model):
-    """Занятие группы в расписании."""
-
     group = models.ForeignKey(
         Group,
         on_delete=models.CASCADE,

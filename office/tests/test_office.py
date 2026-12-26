@@ -275,7 +275,6 @@ class OfficeTests(DemoDataTestCase):
             self.assertIn(item.client.full_name, text)
 
     def excel(self, name, *args, **query):
-        """Скачанная книга Excel."""
         answer = self.client.get(reverse(name, args=args), query)
         self.assertEqual(answer.status_code, 200)
         return load_workbook(BytesIO(b"".join(answer.streaming_content)))

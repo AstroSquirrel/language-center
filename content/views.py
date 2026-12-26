@@ -11,8 +11,6 @@ from .models import News
 
 
 class NewsListView(PageMixin, ListView):
-    """Лента новостей."""
-
     template_name = "content/news_list.html"
     title = "Новости"
     context_object_name = "news"
@@ -21,16 +19,12 @@ class NewsListView(PageMixin, ListView):
 
 
 class NewsView(PageMixin, DetailView):
-    """Отдельная новость."""
-
     template_name = "content/news.html"
     parents = [("Новости", "news")]
     queryset = News.objects.filter(is_published=True)
 
 
 class ContactsView(FormErrorMixin, PageMixin, CreateView):
-    """Контакты и форма обратной связи."""
-
     template_name = "content/contacts.html"
     title = "Контакты"
     form_class = FeedbackForm
