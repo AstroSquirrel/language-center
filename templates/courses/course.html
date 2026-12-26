@@ -15,11 +15,15 @@
   </dl>
 </div>
 <section>
+  {% if not course.is_active %}
+  <p class="empty-note">Набор на этот курс закрыт. <a href="{% url 'courses' %}">Посмотрите другие курсы</a>.</p>
+  {% else %}
   <h2>Открытые группы</h2>
   {% include "courses/groups_table.html" %}
   {% if not user.is_authenticated or user.is_client %}
   <p><a class="button" href="{% url 'apply' %}?course={{ course.slug }}">Отправить заявку</a></p>
   {% endif %}
   <p><a href="{% url 'enroll' %}">Как проходит запись</a></p>
+  {% endif %}
 </section>
 {% endblock %}

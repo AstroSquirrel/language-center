@@ -132,13 +132,15 @@ class CourseListView(PageMixin, ListView):
 
 
 class CourseView(PageMixin, DetailView):
-    """Страница курса с группами, в которые можно записаться."""
+    """Страница курса с группами, в которые можно записаться.
+
+    Скрытый курс в каталоге не показывается, но его страница открывается:
+    на неё ведут ссылки из расписания и договоров.
+    """
 
     template_name = "courses/course.html"
     parents = [("Курсы", "courses")]
-    queryset = Course.objects.filter(is_active=True).select_related(
-        "language", "level"
-    )
+    queryset = Course.objects.select_related("language", "level")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

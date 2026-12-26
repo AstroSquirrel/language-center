@@ -65,11 +65,13 @@ class OpenPagesTests(DemoDataTestCase):
                     self.client.get(reverse(page), query).status_code, 200
                 )
 
-    def test_hidden_course_is_not_available(self):
+    def test_hidden_course_is_closed_for_applications(self):
         Course.objects.filter(slug="english-a1").update(is_active=False)
-        self.assertEqual(
-            self.client.get("/courses/english-a1/").status_code, 404
-        )
+        page = self.client.get("/courses/english-a1/")
+        self.assertContains(page, "Набор на этот курс закрыт")
+        self.assertNotContains(page, "Отправить заявку")
+        courses = self.client.get(reverse("courses")).context["courses"]
+        self.assertNotIn("english-a1", [x.slug for x in courses])
 
     def test_unknown_address(self):
         response = self.client.get("/no-such-page/")
