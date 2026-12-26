@@ -3,10 +3,16 @@
 from django.conf import settings
 from django.core.validators import FileExtensionValidator
 from django.db import models
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 from django.urls import reverse
 from django.utils import timezone
 
 from courses.models import Course
+
+from .validators import MaxSize, validate_content
+
+MATERIAL_TYPES = ["pdf", "docx", "xlsx", "pptx", "mp3"]
 
 
 class News(models.Model):
@@ -72,7 +78,9 @@ class Material(models.Model):
         "файл",
         upload_to="materials/%Y/%m/",
         validators=[
-            FileExtensionValidator(["pdf", "docx", "xlsx", "pptx", "mp3"])
+            FileExtensionValidator(MATERIAL_TYPES),
+            MaxSize(20),
+            validate_content,
         ],
     )
     uploaded_at = models.DateTimeField("загружен", auto_now_add=True)
@@ -92,3 +100,10 @@ class Material(models.Model):
             return self.file.size
         except FileNotFoundError:
             return None
+
+
+@receiver(post_delete, sender=Material)
+def delete_file(instance, **kwargs):
+    """Вместе с записью о материале удаляет файл с диска."""
+    if instance.file:
+        instance.file.delete(save=False)

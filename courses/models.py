@@ -1,10 +1,16 @@
 """Справочники центра, учебные группы и расписание занятий."""
 
 from django.core.exceptions import ValidationError
-from django.core.validators import MinValueValidator, RegexValidator
+from django.core.validators import (
+    FileExtensionValidator,
+    MinValueValidator,
+    RegexValidator,
+)
 from django.db import models
 from django.db.models import F, Q
 from django.urls import reverse
+
+from content.validators import MaxSize
 
 
 class Language(models.Model):
@@ -105,7 +111,16 @@ class Teacher(models.Model):
     )
     experience = models.PositiveSmallIntegerField("стаж, лет", default=0)
     about = models.TextField("о преподавателе", blank=True)
-    photo = models.ImageField("фотография", upload_to="teachers/", blank=True)
+    photo = models.ImageField(
+        "фотография",
+        upload_to="teachers/",
+        blank=True,
+        validators=[
+            FileExtensionValidator(["jpg", "jpeg", "png", "webp"]),
+            MaxSize(5),
+        ],
+        help_text="JPG, PNG или WEBP, не больше 5 МБ.",
+    )
 
     class Meta:
         verbose_name = "преподаватель"
