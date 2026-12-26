@@ -6,6 +6,7 @@ from openpyxl.utils import get_column_letter
 
 from .documents import AUTHOR
 
+FONT = "Calibri"
 MONEY = "#,##0.00"
 DAY = "DD.MM.YYYY"
 
@@ -36,7 +37,7 @@ def add_sheet(book, title, header, rows, formats=None, total=None):
 
     fill = PatternFill("solid", fgColor="17494D")
     for cell in sheet[1]:
-        cell.font = Font(bold=True, color="FFFFFF")
+        cell.font = Font(name=FONT, bold=True, color="FFFFFF")
         cell.fill = fill
         cell.alignment = Alignment(wrap_text=True, vertical="center")
     sheet.freeze_panes = "A2"
@@ -48,11 +49,17 @@ def add_sheet(book, title, header, rows, formats=None, total=None):
             letter = get_column_letter(column)
             sheet.cell(last + 1, column, f"=SUM({letter}2:{letter}{last})")
         for cell in sheet[last + 1]:
-            cell.font = Font(bold=True)
+            cell.font = Font(name=FONT, bold=True)
     for column, number_format in (formats or {}).items():
         for cells in sheet.iter_rows(2, None, column, column):
             cells[0].number_format = number_format
+            if number_format == DAY:
+                cells[0].alignment = Alignment(horizontal="left")
     set_widths(sheet)
+    # При печати таблица помещается на альбомный лист по ширине
+    sheet.page_setup.orientation = "landscape"
+    sheet.page_setup.fitToWidth, sheet.page_setup.fitToHeight = 1, 0
+    sheet.sheet_properties.pageSetUpPr.fitToPage = True
     return sheet
 
 
