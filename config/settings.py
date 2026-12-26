@@ -86,6 +86,7 @@ SESSION_COOKIE_AGE = 60 * 60 * 24 * 7  # через неделю нужно во
 LANGUAGE_CODE = "ru-ru"
 TIME_ZONE = "Europe/Moscow"
 USE_I18N = True
+LOCALE_PATHS = [BASE_DIR / "locale"]  # поправки к переводу панели Django
 USE_TZ = True
 
 STATIC_URL = "static/"

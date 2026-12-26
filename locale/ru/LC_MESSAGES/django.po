@@ -1,0 +1,65 @@
+# Замена стандартных фраз панели администратора Django, в которых
+# названия разделов не согласуются по падежу и роду.
+# После правки файл нужно собрать командой django-admin compilemessages.
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);\n"
+
+msgid "Add %(name)s"
+msgstr "Добавить запись: %(name)s"
+
+msgid "Select %s to change"
+msgstr "Выбор записи: %s"
+
+msgid "Select %s to view"
+msgstr "Выбор записи: %s"
+
+msgid "Change %s"
+msgstr "Изменение записи: %s"
+
+msgid "Add %s"
+msgstr "Новая запись: %s"
+
+msgid "View %s"
+msgstr "Просмотр записи: %s"
+
+msgid "Add another %(verbose_name)s"
+msgstr "Добавить запись: %(verbose_name)s"
+
+msgid "Filter by %(field_name)s"
+msgstr "Период, %(field_name)s"
+
+msgid "The {name} “{obj}” was added successfully."
+msgstr "Запись «{obj}» добавлена."
+
+msgid ""
+"The {name} “{obj}” was added successfully. You may add another {name} below."
+msgstr "Запись «{obj}» добавлена. Ниже можно добавить следующую."
+
+msgid ""
+"The {name} “{obj}” was changed successfully. You may edit it again below."
+msgstr "Запись «{obj}» сохранена. Ниже её можно изменить ещё раз."
+
+msgid ""
+"The {name} “{obj}” was changed successfully. You may add another {name} "
+"below."
+msgstr "Запись «{obj}» сохранена. Ниже можно добавить следующую."
+
+msgid "The {name} “{obj}” was changed successfully."
+msgstr "Запись «{obj}» сохранена."
+
+msgid "The %(name)s “%(obj)s” was deleted successfully."
+msgstr "Запись «%(obj)s» удалена."
+
+msgid "Successfully deleted %(count)d %(items)s."
+msgstr "Удалено записей: %(count)d."
+
+msgid "%(count)s %(name)s was changed successfully."
+msgid_plural "%(count)s %(name)s were changed successfully."
+msgstr[0] "Сохранено записей: %(count)s."
+msgstr[1] "Сохранено записей: %(count)s."
+msgstr[2] "Сохранено записей: %(count)s."
+msgstr[3] "Сохранено записей: %(count)s."

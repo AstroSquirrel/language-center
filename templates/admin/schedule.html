@@ -1,6 +1,10 @@
 {% extends "admin/base_site.html" %}
 {% block breadcrumbs %}
-<div class="breadcrumbs"><a href="{% url 'admin:index' %}">Панель администратора</a> &rsaquo; <a href="{% url 'admin:courses_group_changelist' %}">Группы</a> &rsaquo; {{ title }}</div>
+<ol class="breadcrumbs">
+  <li><a href="{% url 'admin:index' %}">Начало</a></li>
+  <li><a href="{% url 'admin:courses_group_changelist' %}">Группы</a></li>
+  <li aria-current="page">{{ title }}</li>
+</ol>
 {% endblock %}
 {% block content %}
 <p>{{ group.course }}, преподаватель {{ group.teacher }}. Начало {{ group.start_date|date:"d.m.Y" }}, {{ group.course.hours }} академических часов.</p>
