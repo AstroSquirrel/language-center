@@ -1,0 +1,7 @@
+<nav class="account-menu" aria-label="Личный кабинет">
+  <ul>
+    {% for name, label in account_menu %}
+    <li><a href="{% url name %}"{% if section == name %} aria-current="page"{% endif %}>{{ label }}</a></li>
+    {% endfor %}
+  </ul>
+</nav>

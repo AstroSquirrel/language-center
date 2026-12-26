@@ -60,9 +60,9 @@ class User(AbstractUser):
     @property
     def start_page(self):
         """Название страницы, которая открывается после входа."""
-        return "account" if self.is_client else "profile"
-
-    @property
-    def is_center_staff(self):
-        """Сотрудник центра: менеджер или администратор."""
-        return self.role in (self.Role.MANAGER, self.Role.ADMIN)
+        pages = {
+            self.Role.CLIENT: "account",
+            self.Role.MANAGER: "office",
+            self.Role.ADMIN: "admin:index",
+        }
+        return pages[self.role]

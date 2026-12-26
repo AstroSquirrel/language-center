@@ -1,5 +1,7 @@
 """Данные, которые нужны на каждой странице."""
 
+from users.models import User
+
 MENU = [
     ("languages", "Языки"),
     ("levels", "Уровни"),
@@ -15,8 +17,27 @@ MENU = [
     ("contacts", "Контакты"),
 ]
 
+# Меню личного кабинета для каждой роли
+ACCOUNT_MENUS = {
+    User.Role.CLIENT: [
+        ("account", "Обзор"),
+        ("applications", "Заявки"),
+        ("my_schedule", "Расписание"),
+        ("progress", "Оценки"),
+        ("contracts", "Договоры и оплаты"),
+        ("materials", "Материалы"),
+        ("profile", "Личные данные"),
+    ],
+    User.Role.MANAGER: [
+        ("office", "Обзор"),
+        ("profile", "Личные данные"),
+    ],
+}
+
 # Внутренние страницы подсвечивают в меню свой раздел
 SECTIONS = {
+    "apply": "applications",
+    "password": "profile",
     "language": "languages",
     "course": "courses",
     "teacher": "teachers",
@@ -25,7 +46,12 @@ SECTIONS = {
 
 
 def menu(request):
-    """Пункты меню и раздел, в котором находится посетитель."""
+    """Пункты меню, меню кабинета и раздел, где находится посетитель."""
     match = request.resolver_match
     name = match.url_name if match else None
-    return {"menu": MENU, "section": SECTIONS.get(name, name)}
+    role = getattr(request.user, "role", None)  # у гостя роли нет
+    return {
+        "menu": MENU,
+        "account_menu": ACCOUNT_MENUS.get(role),
+        "section": SECTIONS.get(name, name),
+    }

@@ -255,3 +255,6 @@ small { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
   .brand { flex: 1; min-width: 0; }
   .user { order: 3; width: 100%; margin: 0; }
 }
+
+/* Кабинет менеджера */
+.big dd { font-size: 40px; font-weight: 800; line-height: 1.1; }

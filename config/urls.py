@@ -3,7 +3,7 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
 
 from content import views as content
 from courses import views as courses
@@ -79,6 +79,7 @@ urlpatterns = [
         study.MaterialView.as_view(),
         name="material",
     ),
+    path("office/", include("office.urls")),
     info("about/", "about", "О курсах"),
     info("enroll/", "enroll", "Как записаться"),
     info("faq/", "faq", "Вопросы и ответы"),

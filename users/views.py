@@ -83,13 +83,12 @@ class RegisterView(FormErrorMixin, PageMixin, CreateView):
 
 
 class AccountCrumbsMixin(FormErrorMixin, PageMixin):
-    """Слушателю в «хлебных крошках» показывает личный кабинет."""
+    """В «хлебных крошках» показывает кабинет пользователя."""
 
     def get_parents(self):
         parents = super().get_parents()
-        if self.request.user.is_client:
-            parents.insert(0, ("Личный кабинет", reverse("account")))
-        return parents
+        start = reverse(self.request.user.start_page)
+        return [("Личный кабинет", start), *parents]
 
 
 class ProfileView(LoginRequiredMixin, AccountCrumbsMixin, UpdateView):

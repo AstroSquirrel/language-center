@@ -1,0 +1,43 @@
+{% extends "study/base.html" %}
+{% block page %}
+<dl class="figures big">
+  <div><dt>Новых заявок</dt><dd>{{ applications|length }}</dd></div>
+  <div><dt>Вопросов без ответа</dt><dd>{{ questions }}</dd></div>
+  <div><dt>Занятий без отметок</dt><dd>{{ unmarked }}</dd></div>
+</dl>
+<section>
+  <h2>Новые заявки</h2>
+  {% if applications %}
+  <ul>{% for item in applications %}<li>{{ item.client }}: {{ item.course }}, {{ item.created_at|date:"j E" }}</li>{% endfor %}</ul>
+  {% else %}<p class="empty-note">Новых заявок нет.</p>{% endif %}
+</section>
+<section>
+  <h2>Занятия сегодня, {{ today|date:"j E" }}</h2>
+  {% if lessons %}
+  <div class="days"><ul>
+    {% for lesson in lessons %}
+    <li style="--cover: {{ lesson.group.course.language.color }}"><span class="time">{{ lesson.start_time|date:"H:i" }}–{{ lesson.end_time|date:"H:i" }}</span><b>{{ lesson.group }}</b><span>{{ lesson.group.teacher }}, {{ lesson.room }}</span></li>
+    {% endfor %}
+  </ul></div>
+  {% else %}<p class="empty-note">Сегодня занятий нет.</p>{% endif %}
+</section>
+<section>
+  <h2>Места в группах</h2>
+  <div class="table-scroll">
+  <table class="stack">
+    <thead><tr><th>Группа</th><th>Курс</th><th>Начало</th><th>Статус</th><th>Свободно</th></tr></thead>
+    <tbody>
+      {% for group in groups %}
+      <tr>
+        <td data-label="Группа"><span class="tag" style="--cover: {{ group.course.language.color }}">{{ group }}</span></td>
+        <td data-label="Курс">{{ group.course }}</td>
+        <td data-label="Начало">{{ group.start_date|date:"d.m.Y" }}</td>
+        <td data-label="Статус">{{ group.get_status_display|lower }}</td>
+        <td data-label="Свободно">{{ group.free_seats }} из {{ group.capacity }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}
