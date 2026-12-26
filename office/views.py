@@ -3,11 +3,13 @@
 from decimal import Decimal
 
 from django.contrib import messages
+from django.contrib.humanize.templatetags.humanize import intcomma
 from django.db import IntegrityError, transaction
 from django.db.models import Avg, Count, F, Q, Sum
 from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404, redirect
 from django.utils import timezone
+from django.template.defaultfilters import floatformat
 from django.urls import reverse
 from django.views.generic import (
     DetailView,
@@ -62,6 +64,11 @@ class FilteredList(OfficePage, ListView):
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(form=self.form, **kwargs)
+
+
+def rubles(amount):
+    """Сумма для сообщения: 1 500 ₽ или 1 500,50 ₽."""
+    return f"{intcomma(floatformat(amount, -2))} ₽"
 
 
 def search_client(text, path="client__"):
@@ -155,7 +162,9 @@ class ApplicationView(OfficePage, DetailView):
             "enroll_form",
             EnrollForm(
                 application=application,
-                initial={"price": application.course.price},
+                initial={
+                    "price": floatformat(application.course.price, "-2u")
+                },
             ),
         )
         kwargs.setdefault("reject_form", RejectForm())
@@ -477,8 +486,8 @@ class ContractView(OfficePage, DetailView):
                 payment = form.save()
                 messages.success(
                     request,
-                    f"Оплата {payment.amount:.2f} ₽ принята, "
-                    f"осталось {self.object.debt:.2f} ₽.",
+                    f"Оплата {rubles(payment.amount)} принята, "
+                    f"осталось {rubles(self.object.debt)}.",
                 )
                 return redirect("office_contract", pk)
         messages.error(request, "Оплата не принята. Проверьте поля.")
