@@ -56,6 +56,8 @@
 psql -U lingua -d lingua -f database/lingua.sql
 ```
 
+Копия рабочей базы создаётся командой `pg_dump -U lingua -f backup.sql lingua`, на сервере её можно запускать по расписанию.
+
 Паролей в файле нет. Команда `python manage.py demo_data` задаёт их из `DEMO_PASSWORD` и создаёт файлы учебных материалов.
 
 ## Основные команды
