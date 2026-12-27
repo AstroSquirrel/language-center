@@ -134,7 +134,7 @@ class OfficeTests(DemoDataTestCase):
         address = reverse("office_lesson", args=[lesson.pk])
         items = list(lesson.listeners())
         self.assertEqual(len(items), 7)
-        data = {"topic": "Фразовые глаголы"}
+        data = {"topic": "Фразовые глаголы", "homework": "Упражнение 12"}
         for item in items:
             data[f"present_{item.pk}"] = "on"
             data[f"grade_{item.pk}"] = "4"
@@ -142,6 +142,10 @@ class OfficeTests(DemoDataTestCase):
         marks = lesson.attendance.all()
         self.assertEqual({x.grade for x in marks}, {4})
         self.assertEqual(len(marks), 7)
+        self.client.force_login(items[0].client)
+        page = self.client.get(reverse("progress"))
+        self.assertContains(page, "Задание: Упражнение 12")
+        self.client.force_login(self.manager)
 
         del data[f"present_{items[0].pk}"]  # отсутствует, но с оценкой
         page = self.client.post(address, data)

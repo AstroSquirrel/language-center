@@ -6,6 +6,7 @@
   <div><dt>Начало</dt><dd>{{ group.start_date|date:"j E Y" }}</dd></div>
   <div><dt>Свободно мест</dt><dd>{{ group.free_seats }} из {{ group.capacity }}</dd></div>
   <div><dt>Статус</dt><dd>{{ group.get_status_display|lower }}</dd></div>
+  {% if group.textbook %}<div><dt>Учебник</dt><dd>{{ group.textbook }}</dd></div>{% endif %}
 </dl>
 {% if next_status %}
 <form method="post">

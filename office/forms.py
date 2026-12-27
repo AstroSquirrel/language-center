@@ -64,8 +64,11 @@ class EnrollForm(forms.ModelForm):
 
     class Meta:
         model = Enrollment
-        fields = ["group", "contract_date", "price"]
-        labels = {"price": "Стоимость, ₽"}
+        fields = ["group", "contract_date", "price", "note"]
+        labels = {
+            "price": "Стоимость, ₽",
+            "note": "Примечание к договору (не обязательно)",
+        }
         widgets = {
             "contract_date": forms.DateInput(
                 format="%Y-%m-%d", attrs={"type": "date"}
@@ -141,7 +144,7 @@ class LessonForm(forms.ModelForm):
 
     class Meta:
         model = Lesson
-        fields = ["topic"]
+        fields = ["topic", "homework"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

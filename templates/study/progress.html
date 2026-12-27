@@ -3,6 +3,7 @@
 {% for item in enrollments %}
 <section>
   <h2><span class="tag" style="--cover: {{ item.group.course.language.color }}">{{ item.group }}</span> {{ item.group.course }}</h2>
+  {% if item.group.textbook %}<p>Учебник: {{ item.group.textbook }}</p>{% endif %}
   {% if item.total %}
   <p>Посещено занятий: <b>{{ item.visited }} из {{ item.total }}</b>{% if item.average %}, средняя оценка: <b>{{ item.average|floatformat:1 }}</b>{% endif %}</p>
   <div class="table-scroll">
@@ -12,7 +13,7 @@
       {% for mark in item.marks %}
       <tr>
         <td data-label="Дата">{{ mark.lesson.date|date:"d.m.Y" }}</td>
-        <td data-label="Тема">{{ mark.lesson.topic|default:"Практическое занятие" }}</td>
+        <td data-label="Тема">{{ mark.lesson.topic|default:"Практическое занятие" }}{% if mark.lesson.homework %}<br><span class="facts">Задание: {{ mark.lesson.homework }}</span>{% endif %}</td>
         <td data-label="Посещение">{% if mark.is_present %}да{% else %}<span class="absent">пропуск</span>{% endif %}</td>
         <td class="number" data-label="Оценка">{{ mark.grade|default_if_none:"–" }}</td>
       </tr>

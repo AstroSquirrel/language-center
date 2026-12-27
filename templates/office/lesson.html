@@ -5,6 +5,8 @@
   {% csrf_token %}
   <p class="topic">{{ form.topic.label_tag }}{{ form.topic }}</p>
   {{ form.topic.errors }}
+  <p class="topic">{{ form.homework.label_tag }}{{ form.homework }}</p>
+  {{ form.homework.errors }}
   {% if form.enrollments %}
   <table class="stack journal">
     <thead><tr><th>Слушатель</th><th>Присутствие</th><th>Оценка</th></tr></thead>
@@ -18,7 +20,7 @@
       {% endfor %}
     </tbody>
   </table>
-  {% else %}<p class="empty-note">В этот день в группе ещё не было слушателей. Можно указать только тему.</p>{% endif %}
+  {% else %}<p class="empty-note">В этот день в группе ещё не было слушателей. Можно указать только тему и задание.</p>{% endif %}
   <p class="submit"><button class="button">Сохранить журнал</button></p>
 </form>
 {% endblock %}
