@@ -3,8 +3,17 @@
 from decimal import Decimal
 
 from django import forms
-from django.db.models import Avg, Count, F, OuterRef, Q, Subquery, Sum
-from django.db.models.functions import Coalesce, TruncMonth
+from django.db.models import (
+    Avg,
+    Count,
+    F,
+    IntegerField,
+    OuterRef,
+    Q,
+    Subquery,
+    Sum,
+)
+from django.db.models.functions import Cast, Coalesce, Round, TruncMonth
 
 from content.models import Feedback
 from courses.models import Group, Language
@@ -96,7 +105,11 @@ def report(start=None, end=None):
         .annotate(
             taken=Count("enrollments", filter=Q(enrollments__is_active=True))
         )
-        .annotate(percent=100 * F("taken") / F("capacity"))
+        .annotate(
+            percent=Cast(
+                Round(100.0 * F("taken") / F("capacity")), IntegerField()
+            )
+        )
         .order_by("-percent", "code"),
     }
 
