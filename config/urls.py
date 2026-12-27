@@ -1,9 +1,9 @@
 """Адреса страниц сайта."""
 
 from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
+from django.views.static import serve
 
 from content import views as content
 from courses import views as courses
@@ -90,12 +90,11 @@ urlpatterns = [
     info("enroll/", "enroll", "Как записаться"),
     info("faq/", "faq", "Вопросы и ответы"),
     info("privacy/", "privacy", "Обработка персональных данных"),
+    # Открыто раздаются только фотографии преподавателей. Учебные материалы
+    # лежат в той же папке media, но выдаются с проверкой доступа.
+    path(
+        "media/teachers/<path:path>",
+        serve,
+        {"document_root": settings.MEDIA_ROOT / "teachers"},
+    ),
 ]
-
-# Открыто раздаются только фотографии преподавателей. Учебные материалы лежат
-# в той же папке media, но выдаются через MaterialView с проверкой доступа.
-if settings.DEBUG:
-    urlpatterns += static(
-        f"{settings.MEDIA_URL}teachers/",
-        document_root=settings.MEDIA_ROOT / "teachers",
-    )
