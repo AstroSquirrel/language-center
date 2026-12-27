@@ -44,11 +44,12 @@ class Level(models.Model):
     code = models.CharField("код", max_length=5, unique=True)
     name = models.CharField("название", max_length=50)
     description = models.TextField("чему научится слушатель", blank=True)
+    position = models.PositiveSmallIntegerField("порядок вывода", default=0)
 
     class Meta:
         verbose_name = "уровень"
         verbose_name_plural = "уровни"
-        ordering = ["code"]
+        ordering = ["position", "code"]
 
     def __str__(self):
         return f"{self.code} – {self.name}"
@@ -139,6 +140,8 @@ class Room(models.Model):
     seats = models.PositiveSmallIntegerField(
         "мест", validators=[MinValueValidator(1)]
     )
+    floor = models.PositiveSmallIntegerField("этаж", default=1)
+    equipment = models.CharField("оснащение", max_length=200, blank=True)
 
     class Meta:
         verbose_name = "аудитория"
@@ -177,6 +180,7 @@ class Group(models.Model):
     status = models.CharField(
         "статус", max_length=10, choices=Status.choices, default=Status.OPEN
     )
+    textbook = models.CharField("учебник", max_length=150, blank=True)
 
     class Meta:
         verbose_name = "группа"
@@ -217,6 +221,9 @@ class Lesson(models.Model):
     start_time = models.TimeField("начало")
     end_time = models.TimeField("окончание")
     topic = models.CharField("тема", max_length=200, blank=True)
+    homework = models.CharField(
+        "домашнее задание", max_length=300, blank=True
+    )
 
     class Meta:
         verbose_name = "занятие"

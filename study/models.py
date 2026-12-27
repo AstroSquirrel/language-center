@@ -128,6 +128,7 @@ class Enrollment(models.Model):
         validators=[MinValueValidator(0)],
     )
     is_active = models.BooleanField("обучается", default=True)
+    note = models.CharField("примечание", max_length=200, blank=True)
 
     class Meta:
         verbose_name = "договор"

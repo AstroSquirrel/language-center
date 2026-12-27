@@ -20,12 +20,12 @@ WEEK = timedelta(days=7)
 
 @admin.register(Level)
 class LevelAdmin(admin.ModelAdmin):
-    list_display = ("code", "name")
+    list_display = ("code", "name", "position")
 
 
 @admin.register(Room)
 class RoomAdmin(admin.ModelAdmin):
-    list_display = ("number", "seats")
+    list_display = ("number", "floor", "seats", "equipment")
     search_fields = ("number",)
 
 
