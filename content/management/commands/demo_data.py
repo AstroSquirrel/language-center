@@ -82,7 +82,12 @@ class Command(BaseCommand):
         self.fill_catalog()
         for number, seats in ROOMS.items():
             Room.objects.update_or_create(
-                number=number, defaults={"seats": seats}
+                number=number,
+                defaults={
+                    "seats": seats,
+                    "floor": int(number[0]),
+                    "equipment": "проектор, колонки, доска",
+                },
             )
         for row in GROUPS:
             self.fill_group(*row)
@@ -107,9 +112,9 @@ class Command(BaseCommand):
             Language.objects.update_or_create(
                 slug=item.pop("slug"), defaults=item
             )
-        for item in read("levels"):
+        for position, item in enumerate(read("levels"), start=1):
             Level.objects.update_or_create(
-                code=item.pop("code"), defaults=item
+                code=item.pop("code"), defaults=item | {"position": position}
             )
         for item in read("courses"):
             item["language"] = Language.objects.get(slug=item["language"])
@@ -130,14 +135,16 @@ class Command(BaseCommand):
         """Создаёт группу и её расписание. Готовое расписание не меняет."""
         while start.weekday() not in days:
             start += timedelta(days=1)
+        course = Course.objects.select_related("level").get(slug=course)
         group, _ = Group.objects.get_or_create(
             code=code,
             defaults={
-                "course": Course.objects.get(slug=course),
+                "course": course,
                 "teacher": Teacher.objects.get(full_name__startswith=teacher),
                 "capacity": capacity,
                 "start_date": start,
                 "status": status,
+                "textbook": f"Учебник и рабочая тетрадь {course.level.code}",
             },
         )
         if not group.lessons.exists():

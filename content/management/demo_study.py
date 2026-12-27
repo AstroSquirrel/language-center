@@ -130,7 +130,8 @@ def make_enrollments(clients):
         for lesson, topic in zip(lessons, topics.get(code, [])):
             if not lesson.topic:
                 lesson.topic = topic
-                lesson.save(update_fields=["topic"])
+                lesson.homework = f"Упражнения по теме «{topic}»"
+                lesson.save(update_fields=["topic", "homework"])
         for username in usernames:
             number += 1
             is_running = group.status == Group.Status.ACTIVE
